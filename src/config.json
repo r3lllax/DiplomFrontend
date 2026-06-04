@@ -1,0 +1,4 @@
+{
+  "apiHost": "http://localhost:1337",
+  "storageHost": "http://localhost"
+}

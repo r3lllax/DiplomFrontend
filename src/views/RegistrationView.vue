@@ -1,44 +1,67 @@
 <script setup>
+import BaseInput from '@/components/BaseInput.vue'
+import { ref } from 'vue'
+import BaseFileUpload from '@/components/BaseFileUpload.vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import router from '@/router/index.js'
+const form = ref({
+  form:{
+    name:"",
+    email:"",
+    password:"",
+    passwordConfirm:"",
+    photo_file:null
+  },
+  errors:[],
+  isLoading:false
+})
 
+const registration = async() => {
+  if (form.value.isLoading) return;
+
+  const formData = new FormData();
+  formData.append('name',form.value.form.name)
+  formData.append('email',form.value.form.email)
+  formData.append('password',form.value.form.password)
+  formData.append('passwordConfirm',form.value.form.passwordConfirm)
+  if (form.value.form.photo_file != null){
+    formData.append('photo_file',form.value.form.photo_file)
+  }
+
+  form.value.errors = []
+  form.value.isLoading = true
+  const res = await apiFetch("POST","/registration",formData)
+  form.value.isLoading = false
+  if (res.errors){
+    form.value.errors = res.errors
+    return
+  }
+  await router.push({ name: "login" })
+}
 </script>
 
 <template>
-  <form action="login.html" class="form">
+  <form class="form" @submit.prevent="registration">
     <h2>Регистрация</h2>
     <span class="secondary">Начните пользоваться Contrast прямо сейчас.</span>
-    <div class="form-field">
-      <label for="name">Имя</label>
-      <input name="name" id="name" type="text" class="input" placeholder="Александр" />
-    </div>
-    <div class="form-field">
-      <label for="email">Email</label>
-      <input name="email" id="email" type="email" class="input" placeholder="example@gmail.com" />
-    </div>
-    <div class="form-field">
-      <label for="password">Пароль</label>
-      <input name="password" id="password" type="password" class="input" placeholder="Введите ваш пароль" />
-    </div>
-    <div class="form-field">
-      <label for="passwordConfirm">Повтор пароля</label>
-      <input name="passwordConfirm" id="passwordConfirm" type="password" class="input" placeholder="Повторите пароль" />
-    </div>
-    <div class="form-field">
-      <span>Аватар</span>
-      <input name="photo" id="photo" type="file" />
-      <label for="photo" class="dropzone">
+      <BaseInput v-model="form.form.name" label="Имя" placeholder="Имя" :error="form.errors?.name" />
+      <BaseInput v-model="form.form.email" label="Email" placeholder="example@example.com" :error="form.errors?.email" />
+      <BaseInput v-model="form.form.password" label="Пароль" placeholder="Введите ваш пароль" :error="form.errors?.password" />
+      <BaseInput v-model="form.form.passwordConfirm" label="Повтор пароля" placeholder="Повторите пароль" :error="form.errors?.passwordconfirm" />
+      <BaseFileUpload v-model="form.form.photo_file" label="Аватар" accept="image/*" :error="form.errors?.photo" @photo-deleted="()=>{
+        if (form.errors.photo != null){
+          form.errors.photo = null
+        }
+      }" >
         <span>Нажмите</span>
         <span>или</span>
         <span>перетащите файл сюда</span>
-      </label>
-    </div>
+      </BaseFileUpload>
     <div class="form-buttons">
       <button class="button" type="submit">Зарегистрироваться</button>
-      <a href="login.html" class="button-secondary">У меня уже есть аккаунт</a>
+      <RouterLink :to="{name:'login'}" class="button-secondary">У меня уже есть аккаунт</RouterLink>
     </div>
   </form>
-
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

@@ -1,181 +1,297 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/index.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/index.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Contrast — Создание плейлиста</title>
-</head>
-<body>
+  </head>
+  <body>
     <header>
-        <div class="header-inner">
-            <nav class="header-menu">
-                <a href="index.html" class="header-menu_link">Главная</a>
-                <a href="songs.html" class="header-menu_link">Треки</a>
-                <a href="playlists.html" class="header-menu_link active">Плейлисты</a>
-                <a href="liked-songs.html" class="header-menu_link">Любимое</a>
-                <a href="statistics.html" class="header-menu_link">Статистика</a>
-                <a href="profile.html" class="header-menu_link">Профиль</a>
-            </nav>
-            <input type="checkbox" name="menu" id="menu" />
-            <label for="menu">
-                <span class="brand">
-                    <img src="images/logo.png" alt="Logo" class="logo">
-                    <span class="menu-title">Contrast</span>
-                </span>
-            </label>
-        </div>
+      <div class="header-inner">
+        <nav class="header-menu">
+          <a href="index.html" class="header-menu_link">Главная</a>
+          <a href="songs.html" class="header-menu_link">Треки</a>
+          <a href="playlists.html" class="header-menu_link active">Плейлисты</a>
+          <a href="liked-songs.html" class="header-menu_link">Любимое</a>
+          <a href="statistics.html" class="header-menu_link">Статистика</a>
+          <a href="profile.html" class="header-menu_link">Профиль</a>
+        </nav>
+        <input type="checkbox" name="menu" id="menu" />
+        <label for="menu">
+          <span class="brand">
+            <img src="images/logo.png" alt="Logo" class="logo" />
+            <span class="menu-title">Contrast</span>
+          </span>
+        </label>
+      </div>
     </header>
 
     <main class="container">
-        <form class="form" action="playlist.html">
-            <h2>Создание плейлиста</h2>
-            <span class="secondary">Дайте плейлисту имя и обложку. Треки можно добавить позже.</span>
+      <form class="form" action="playlist.html">
+        <h2>Создание плейлиста</h2>
+        <span class="secondary">Дайте плейлисту имя и обложку. Треки можно добавить позже.</span>
 
-            <div class="form-field">
-                <label for="title">Название</label>
-                <input name="title" id="title" type="text" class="input" placeholder="Плейлист для сигм))" />
-            </div>
+        <div class="form-field">
+          <label for="title">Название</label>
+          <input
+            name="title"
+            id="title"
+            type="text"
+            class="input"
+            placeholder="Плейлист для сигм))"
+          />
+        </div>
 
-            <div class="form-field">
-                <label for="description">Описание</label>
-                <textarea name="description" id="description" class="textarea" placeholder="onlysigmas"></textarea>
-            </div>
+        <div class="form-field">
+          <label for="description">Описание</label>
+          <textarea
+            name="description"
+            id="description"
+            class="textarea"
+            placeholder="onlysigmas"
+          ></textarea>
+        </div>
 
-            <div class="form-field">
-                <span>Обложка</span>
-                <input name="volume" id="volume" type="file" accept="image/*" />
-                <label for="volume" class="dropzone">
-                    <span>Выбрать изображение</span>
-                    <span>или</span>
-                    <span>перетащите файл сюда</span>
-                </label>
-            </div>
+        <div class="form-field">
+          <span>Обложка</span>
+          <input name="volume" id="volume" type="file" accept="image/*" />
+          <label for="volume" class="dropzone">
+            <span>Выбрать изображение</span>
+            <span>или</span>
+            <span>перетащите файл сюда</span>
+          </label>
+        </div>
 
-            <div class="form-field">
-                <label class="row space-between" style="cursor:pointer;">
-                    <span>Приватный плейлист</span>
-                    <input type="checkbox" name="is_private" style="width:18px; height:18px;" />
-                </label>
-                <span class="secondary">Приватные плейлисты видны только вам.</span>
-            </div>
+        <div class="form-field">
+          <label class="row space-between" style="cursor: pointer">
+            <span>Приватный плейлист</span>
+            <input type="checkbox" name="is_private" style="width: 18px; height: 18px" />
+          </label>
+          <span class="secondary">Приватные плейлисты видны только вам.</span>
+        </div>
 
-            <div class="form-buttons">
-                <button class="button" type="submit">Сохранить</button>
-                <a href="playlists.html" class="button-secondary">Отмена</a>
-            </div>
-        </form>
+        <div class="form-buttons">
+          <button class="button" type="submit">Сохранить</button>
+          <a href="playlists.html" class="button-secondary">Отмена</a>
+        </div>
+      </form>
 
-        <form class="form" style="border:1px solid var(--like);">
-            <h2 style="color: var(--like);">Удалить плейлист</h2>
-            <span class="secondary">Действие нельзя отменить. Сами треки останутся в каталоге.</span>
-            <div class="form-buttons">
-                <button type="button" class="button-danger">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                    Удалить плейлист
-                </button>
-                <a href="playlists.html" class="button-secondary">Отмена</a>
-            </div>
-        </form>
+      <form class="form" style="border: 1px solid var(--like)">
+        <h2 style="color: var(--like)">Удалить плейлист</h2>
+        <span class="secondary">Действие нельзя отменить. Сами треки останутся в каталоге.</span>
+        <div class="form-buttons">
+          <button type="button" class="button-danger">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+            Удалить плейлист
+          </button>
+          <a href="playlists.html" class="button-secondary">Отмена</a>
+        </div>
+      </form>
 
-        <section class="section">
-            <div class="section-header">
-                <h2>Добавить треки</h2>
-                <span class="muted">Из каталога</span>
+      <section class="section">
+        <div class="section-header">
+          <h2>Добавить треки</h2>
+          <span class="muted">Из каталога</span>
+        </div>
+        <div class="track-list">
+          <div class="track-list-head">
+            <span class="num">#</span>
+            <span>Название</span>
+            <span class="col-author">Автор</span>
+            <span class="col-listens">Прослушиваний</span>
+            <span class="duration">Действие</span>
+          </div>
+          <div class="track-row">
+            <span class="num">1</span>
+            <div class="track-info">
+              <img src="https://picsum.photos/seed/cherry/100" alt="" />
+              <div class="track-meta">
+                <span class="track-name">Cherry Waves</span>
+                <span class="track-author">Deftones</span>
+              </div>
             </div>
-            <div class="track-list">
-                <div class="track-list-head">
-                    <span class="num">#</span>
-                    <span>Название</span>
-                    <span class="col-author">Автор</span>
-                    <span class="col-listens">Прослушиваний</span>
-                    <span class="duration">Действие</span>
-                </div>
-                <div class="track-row">
-                    <span class="num">1</span>
-                    <div class="track-info">
-                        <img src="https://picsum.photos/seed/cherry/100" alt="">
-                        <div class="track-meta">
-                            <span class="track-name">Cherry Waves</span>
-                            <span class="track-author">Deftones</span>
-                        </div>
-                    </div>
-                    <span class="track-author-col">Deftones</span>
-                    <span class="listens">12 384</span>
-                    <span class="row-actions">
-                        <button type="button" class="row-btn" aria-label="Добавить">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-                        </button>
-                    </span>
-                </div>
-                <div class="track-row">
-                    <span class="num">2</span>
-                    <div class="track-info">
-                        <img src="https://picsum.photos/seed/midnight/100" alt="">
-                        <div class="track-meta">
-                            <span class="track-name">Midnight Drive</span>
-                            <span class="track-author">Lumen</span>
-                        </div>
-                    </div>
-                    <span class="track-author-col">Lumen</span>
-                    <span class="listens">5 433</span>
-                    <span class="row-actions">
-                        <button type="button" class="row-btn" aria-label="Добавить">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-                        </button>
-                    </span>
-                </div>
-                <div class="track-row">
-                    <span class="num">3</span>
-                    <div class="track-info">
-                        <img src="https://picsum.photos/seed/grey/100" alt="">
-                        <div class="track-meta">
-                            <span class="track-name">Grey Skies</span>
-                            <span class="track-author">Anomalia</span>
-                        </div>
-                    </div>
-                    <span class="track-author-col">Anomalia</span>
-                    <span class="listens">3 218</span>
-                    <span class="row-actions">
-                        <button type="button" class="row-btn" aria-label="Удалить">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6"/></svg>
-                        </button>
-                    </span>
-                </div>
+            <span class="track-author-col">Deftones</span>
+            <span class="listens">12 384</span>
+            <span class="row-actions">
+              <button type="button" class="row-btn" aria-label="Добавить">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </span>
+          </div>
+          <div class="track-row">
+            <span class="num">2</span>
+            <div class="track-info">
+              <img src="https://picsum.photos/seed/midnight/100" alt="" />
+              <div class="track-meta">
+                <span class="track-name">Midnight Drive</span>
+                <span class="track-author">Lumen</span>
+              </div>
             </div>
-        </section>
+            <span class="track-author-col">Lumen</span>
+            <span class="listens">5 433</span>
+            <span class="row-actions">
+              <button type="button" class="row-btn" aria-label="Добавить">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </span>
+          </div>
+          <div class="track-row">
+            <span class="num">3</span>
+            <div class="track-info">
+              <img src="https://picsum.photos/seed/grey/100" alt="" />
+              <div class="track-meta">
+                <span class="track-name">Grey Skies</span>
+                <span class="track-author">Anomalia</span>
+              </div>
+            </div>
+            <span class="track-author-col">Anomalia</span>
+            <span class="listens">3 218</span>
+            <span class="row-actions">
+              <button type="button" class="row-btn" aria-label="Удалить">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
+                </svg>
+              </button>
+            </span>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <footer>
-        © 2026 Contrast. Сделано для души.
-    </footer>
+    <footer>© 2026 Contrast. Сделано для души.</footer>
 
     <div class="player" role="region" aria-label="Аудио-плеер">
-        <div class="player-info">
-            <img src="https://picsum.photos/seed/cherry/100" alt="">
-            <div class="player-meta">
-                <span class="player-track">Cherry Waves</span>
-                <span class="player-author">Deftones</span>
-            </div>
-            <button class="player-btn liked" aria-label="Лайк"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"/></svg></button>
+      <div class="player-info">
+        <img src="https://picsum.photos/seed/cherry/100" alt="" />
+        <div class="player-meta">
+          <span class="player-track">Cherry Waves</span>
+          <span class="player-author">Deftones</span>
         </div>
-        <div class="player-controls">
-            <button class="player-btn" aria-label="Перемешать"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20l17-17"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
-            <button class="player-btn" aria-label="Предыдущий"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
-            <button class="player-btn play" aria-label="Воспроизвести"><svg class="ico lg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-            <button class="player-btn" aria-label="Следующий"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
-            <button class="player-btn" aria-label="Повтор"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
+        <button class="player-btn liked" aria-label="Лайк">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="player-controls">
+        <button class="player-btn" aria-label="Перемешать">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 3h5v5" />
+            <path d="M4 20l17-17" />
+            <path d="M21 16v5h-5" />
+            <path d="M15 15l6 6" />
+            <path d="M4 4l5 5" />
+          </svg>
+        </button>
+        <button class="player-btn" aria-label="Предыдущий">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h2v12H6zM9.5 12l8.5 6V6z" />
+          </svg>
+        </button>
+        <button class="player-btn play" aria-label="Воспроизвести">
+          <svg class="ico lg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+        <button class="player-btn" aria-label="Следующий">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+          </svg>
+        </button>
+        <button class="player-btn" aria-label="Повтор">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 1l4 4-4 4" />
+            <path d="M3 11V9a4 4 0 014-4h14" />
+            <path d="M7 23l-4-4 4-4" />
+            <path d="M21 13v2a4 4 0 01-4 4H3" />
+          </svg>
+        </button>
+      </div>
+      <div class="player-progress">
+        <span>1:43</span>
+        <div class="bar"><div class="fill"></div></div>
+        <span>4:32</span>
+      </div>
+      <div class="player-extra">
+        <button class="player-btn" aria-label="Громкость">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07" />
+          </svg>
+        </button>
+        <div class="volume">
+          <div class="bar"><div class="fill"></div></div>
         </div>
-        <div class="player-progress">
-            <span>1:43</span>
-            <div class="bar"><div class="fill"></div></div>
-            <span>4:32</span>
-        </div>
-        <div class="player-extra">
-            <button class="player-btn" aria-label="Громкость"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></button>
-            <div class="volume"><div class="bar"><div class="fill"></div></div></div>
-        </div>
+      </div>
     </div>
-</body>
+  </body>
 </html>

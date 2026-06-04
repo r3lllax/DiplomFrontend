@@ -1,15 +1,23 @@
-<script setup>
-
-</script>
+<script setup></script>
 
 <template>
   <section class="section">
     <div class="section-header">
       <h2>Все треки</h2>
-      <a href="song-create.html" class="button">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      <RouterLink :to="{name:'songCreate'}" class="button">
+        <svg
+          class="ico"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
         Загрузить трек
-      </a>
+      </RouterLink>
     </div>
 
     <div class="track-list">
@@ -23,9 +31,11 @@
       <div class="track-row">
         <span class="num">1</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/cherry/100" alt="">
+          <img src="https://picsum.photos/seed/cherry/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Cherry Waves</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Cherry Waves</a
+            >
             <span class="track-author">Deftones</span>
           </div>
         </div>
@@ -36,9 +46,11 @@
       <div class="track-row">
         <span class="num">2</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/rory/100" alt="">
+          <img src="https://picsum.photos/seed/rory/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Rory in early 20s</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Rory in early 20s</a
+            >
             <span class="track-author">Ai Wade Sitty</span>
           </div>
         </div>
@@ -49,9 +61,11 @@
       <div class="track-row">
         <span class="num">3</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/midnight/100" alt="">
+          <img src="https://picsum.photos/seed/midnight/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Midnight Drive</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Midnight Drive</a
+            >
             <span class="track-author">Lumen</span>
           </div>
         </div>
@@ -62,9 +76,11 @@
       <div class="track-row">
         <span class="num">4</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/grey/100" alt="">
+          <img src="https://picsum.photos/seed/grey/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Grey Skies</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Grey Skies</a
+            >
             <span class="track-author">Anomalia</span>
           </div>
         </div>
@@ -75,9 +91,11 @@
       <div class="track-row">
         <span class="num">5</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/echoes/100" alt="">
+          <img src="https://picsum.photos/seed/echoes/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Echoes</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Echoes</a
+            >
             <span class="track-author">Pink Floyd</span>
           </div>
         </div>
@@ -88,9 +106,11 @@
       <div class="track-row">
         <span class="num">6</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/sigma/100" alt="">
+          <img src="https://picsum.photos/seed/sigma/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Contrast Theme</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Contrast Theme</a
+            >
             <span class="track-author">Various</span>
           </div>
         </div>
@@ -101,9 +121,11 @@
       <div class="track-row">
         <span class="num">7</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/aurora/100" alt="">
+          <img src="https://picsum.photos/seed/aurora/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Aurora</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Aurora</a
+            >
             <span class="track-author">Sigur Rós</span>
           </div>
         </div>
@@ -114,9 +136,11 @@
       <div class="track-row">
         <span class="num">8</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/myt1/100" alt="">
+          <img src="https://picsum.photos/seed/myt1/100" alt="" />
           <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Demo 1</a>
+            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
+              >Demo 1</a
+            >
             <span class="track-author">r3lllax</span>
           </div>
         </div>
@@ -126,7 +150,7 @@
       </div>
     </div>
 
-    <div class="row wrap mt-24" style="justify-content: center; gap: 10px;">
+    <div class="row wrap mt-24" style="justify-content: center; gap: 10px">
       <a href="songs.html" class="button-secondary">← Назад</a>
       <a href="songs.html" class="button-secondary">Страница 1</a>
       <a href="songs.html" class="button">2</a>
@@ -134,9 +158,6 @@
       <a href="songs.html" class="button-secondary">Вперёд →</a>
     </div>
   </section>
-
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

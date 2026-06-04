@@ -1,13 +1,7 @@
-<script setup>
-
-</script>
+<script setup></script>
 
 <template>
-  <footer>
-    © 2026 Contrast. Сделано Туркевичем А.А.
-  </footer>
+  <footer>© 2026 Contrast. Сделано Туркевичем А.А.</footer>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

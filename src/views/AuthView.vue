@@ -1,26 +1,52 @@
 <script setup>
 
+import { inject, ref } from 'vue'
+import BaseInput from '@/components/BaseInput.vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import router from '@/router/index.js'
+
+const form = ref({
+  form:{
+    email:'',
+    password:'',
+  },
+  errors:[],
+  isLoading:false
+})
+
+const setToken = inject('setToken')
+
+const login = async () => {
+  if (form.value.isLoading) return;
+  form.value.errors = []
+  form.value.isLoading = true;
+  const res = await apiFetch("POST","/login",form.value.form)
+  form.value.isLoading = false;
+  if(res.errors){
+    form.value.errors = res.errors;
+  }
+  if(res.accessToken){
+    setToken(res.accessToken)
+    await router.push({ name: "home" })
+  }
+
+}
+
 </script>
 
 <template>
-  <form class="form" action="index.html">
+  <form class="form" @submit.prevent="login">
     <h2>Вход</h2>
-    <span class="secondary">После входа вы сможете прослушивать, лайкать, добавлять свои треки.</span>
-    <div class="form-field">
-      <label for="email">Email</label>
-      <input name="email" id="email" type="email" class="input" placeholder="example@gmail.com" />
-    </div>
-    <div class="form-field">
-      <label for="password">Пароль</label>
-      <input name="password" id="password" type="password" class="input" placeholder="Введите ваш пароль" />
-    </div>
+    <span class="secondary"
+      >После входа вы сможете прослушивать, лайкать, добавлять свои треки.</span
+    >
+    <BaseInput v-model="form.form.email" label="Email" placeholder="example@example.com" :error="form.errors?.email" />
+    <BaseInput v-model="form.form.password" label="Пароль" type="password" placeholder="********" :error="form.errors?.password" />
     <div class="form-buttons">
       <button class="button" type="submit">Войти</button>
-      <a href="registration.html" class="button-secondary">У меня нет аккаунта</a>
+      <RouterLink :to="{name:'registration' }" class="button-secondary">У меня нет аккаунта</RouterLink>
     </div>
   </form>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

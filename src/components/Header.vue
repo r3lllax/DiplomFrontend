@@ -1,29 +1,63 @@
 <script setup>
+import { inject, ref } from 'vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import router from '@/router/index.js'
+import { usePlayer } from '@/hooks/usePlayer.js'
 
+const getToken = inject('getToken')
+const deleteToken = inject('deleteToken')
+
+const logout = async () => {
+  const res = await apiFetch("GET",'/logout')
+  if (res === null) {
+    deleteToken();
+    await router.push({name:'login'})
+  }
+//   TODO: toast
+};
+const screenWidth = ref(window.innerWidth);
+const { state: playerState, toggleVisibility } = usePlayer();
 </script>
 
 <template>
   <header>
     <div class="header-inner">
       <nav class="header-menu">
-        <a href="index.html" class="header-menu_link">Главная</a>
-        <a href="songs.html" class="header-menu_link">Треки</a>
-        <a href="playlists.html" class="header-menu_link">Плейлисты</a>
-        <a href="liked-songs.html" class="header-menu_link">Любимое</a>
-        <a href="statistics.html" class="header-menu_link">Статистика</a>
-        <a href="login.html" class="header-menu_link active">Вход</a>
+        <RouterLink :to="{name:'home'}" class="header-menu_link">Главная</RouterLink>
+        <RouterLink :to="{name:'songs'}" class="header-menu_link">Треки</RouterLink>
+        <RouterLink :to="{name:'playlists'}" class="header-menu_link">Плейлисты</RouterLink>
+        <RouterLink :to="{name:'favorites'}" class="header-menu_link">Любимое</RouterLink>
+        <RouterLink :to="{name:'statistics'}" class="header-menu_link">Статистика</RouterLink>
+        <RouterLink v-if="getToken()?.length===0" :to="{name:'login'}" class="header-menu_link active">Вход</RouterLink>
+        <a v-else @click.prevent="()=>{logout()}" style="cursor: pointer" class="header-menu_link active">Выход</a>
       </nav>
+      <div v-if="playerState.currentTrack && !playerState.isVisible && screenWidth<900" class="mini-player" @click.stop="toggleVisibility">
+        <!-- Анимированная волна -->
+        <div class="mini-waveform">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <!-- Информация о треке -->
+        <div class="mini-track-info">
+          <span class="mini-track-name">{{ playerState.currentTrack.name }}</span>
+          <span class="mini-track-author">{{ playerState.currentTrack.author }}</span>
+        </div>
+        <!-- Иконка ноты (вариант 3) -->
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      </div>
       <input type="checkbox" name="menu" id="menu" />
-      <label for="menu">
-                <span class="brand">
-                    <img src="@/assets/images/logo.png" alt="Logo" class="logo">
-                    <span class="menu-title">Contrast</span>
-                </span>
+      <label for="menu" class="header-label">
+        <span class="brand">
+          <img src="@/assets/images/logo.png" alt="Logo" class="logo" />
+          <span class="menu-title">Contrast</span>
+        </span>
+
       </label>
     </div>
   </header>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

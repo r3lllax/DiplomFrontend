@@ -1,6 +1,4 @@
-<script setup>
-
-</script>
+<script setup></script>
 
 <template>
   <section class="section">
@@ -31,7 +29,7 @@
   <section class="section">
     <div class="section-header">
       <h2>Что вы слушали</h2>
-      <a href="liked-songs.html" class="link-more">Любимое →</a>
+      <RouterLink :to="{name:'favorites'}" class="link-more">Любимое →</RouterLink>
     </div>
     <div class="track-list">
       <div class="track-list-head">
@@ -44,7 +42,7 @@
       <div class="track-row">
         <span class="num">1</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/cherry/100" alt="">
+          <img src="https://picsum.photos/seed/cherry/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Cherry Waves</span>
             <span class="track-author">Deftones</span>
@@ -57,7 +55,7 @@
       <div class="track-row">
         <span class="num">2</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/echoes/100" alt="">
+          <img src="https://picsum.photos/seed/echoes/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Echoes</span>
             <span class="track-author">Pink Floyd</span>
@@ -70,7 +68,7 @@
       <div class="track-row">
         <span class="num">3</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/rory/100" alt="">
+          <img src="https://picsum.photos/seed/rory/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Rory in early 20s</span>
             <span class="track-author">Ai Wade Sitty</span>
@@ -83,7 +81,7 @@
       <div class="track-row">
         <span class="num">4</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/midnight/100" alt="">
+          <img src="https://picsum.photos/seed/midnight/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Midnight Drive</span>
             <span class="track-author">Lumen</span>
@@ -99,7 +97,7 @@
   <section class="section">
     <div class="section-header">
       <h2>Слушают ваши треки</h2>
-      <a href="my-tracks.html" class="link-more">Все мои треки →</a>
+      <RouterLink :to="{name:'myTracks'}" class="link-more">Все мои треки →</RouterLink>
     </div>
     <div class="track-list">
       <div class="track-list-head">
@@ -112,7 +110,7 @@
       <div class="track-row">
         <span class="num">1</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/myt1/100" alt="">
+          <img src="https://picsum.photos/seed/myt1/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Demo 1</span>
             <span class="track-author">r3lllax</span>
@@ -125,7 +123,7 @@
       <div class="track-row">
         <span class="num">2</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/myt2/100" alt="">
+          <img src="https://picsum.photos/seed/myt2/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Late Night Sketch</span>
             <span class="track-author">r3lllax</span>
@@ -138,7 +136,7 @@
       <div class="track-row">
         <span class="num">3</span>
         <div class="track-info">
-          <img src="https://picsum.photos/seed/myt3/100" alt="">
+          <img src="https://picsum.photos/seed/myt3/100" alt="" />
           <div class="track-meta">
             <span class="track-name">Garage Session</span>
             <span class="track-author">r3lllax</span>
@@ -152,6 +150,4 @@
   </section>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>
