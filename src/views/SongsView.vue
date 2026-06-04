@@ -1,0 +1,142 @@
+<script setup>
+
+</script>
+
+<template>
+  <section class="section">
+    <div class="section-header">
+      <h2>Все треки</h2>
+      <a href="song-create.html" class="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Загрузить трек
+      </a>
+    </div>
+
+    <div class="track-list">
+      <div class="track-list-head">
+        <span class="num">#</span>
+        <span>Название</span>
+        <span class="col-author">Автор</span>
+        <span class="col-listens">Прослушиваний</span>
+        <span class="duration">Время</span>
+      </div>
+      <div class="track-row">
+        <span class="num">1</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/cherry/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Cherry Waves</a>
+            <span class="track-author">Deftones</span>
+          </div>
+        </div>
+        <span class="track-author-col">Deftones</span>
+        <span class="listens">12 384</span>
+        <span class="duration">4:32</span>
+      </div>
+      <div class="track-row">
+        <span class="num">2</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/rory/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Rory in early 20s</a>
+            <span class="track-author">Ai Wade Sitty</span>
+          </div>
+        </div>
+        <span class="track-author-col">Ai Wade Sitty</span>
+        <span class="listens">8 712</span>
+        <span class="duration">3:12</span>
+      </div>
+      <div class="track-row">
+        <span class="num">3</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/midnight/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Midnight Drive</a>
+            <span class="track-author">Lumen</span>
+          </div>
+        </div>
+        <span class="track-author-col">Lumen</span>
+        <span class="listens">5 433</span>
+        <span class="duration">3:47</span>
+      </div>
+      <div class="track-row">
+        <span class="num">4</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/grey/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Grey Skies</a>
+            <span class="track-author">Anomalia</span>
+          </div>
+        </div>
+        <span class="track-author-col">Anomalia</span>
+        <span class="listens">3 218</span>
+        <span class="duration">5:08</span>
+      </div>
+      <div class="track-row">
+        <span class="num">5</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/echoes/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Echoes</a>
+            <span class="track-author">Pink Floyd</span>
+          </div>
+        </div>
+        <span class="track-author-col">Pink Floyd</span>
+        <span class="listens">98 244</span>
+        <span class="duration">23:31</span>
+      </div>
+      <div class="track-row">
+        <span class="num">6</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/sigma/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Contrast Theme</a>
+            <span class="track-author">Various</span>
+          </div>
+        </div>
+        <span class="track-author-col">Various</span>
+        <span class="listens">1 902</span>
+        <span class="duration">2:14</span>
+      </div>
+      <div class="track-row">
+        <span class="num">7</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/aurora/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Aurora</a>
+            <span class="track-author">Sigur Rós</span>
+          </div>
+        </div>
+        <span class="track-author-col">Sigur Rós</span>
+        <span class="listens">7 119</span>
+        <span class="duration">6:51</span>
+      </div>
+      <div class="track-row">
+        <span class="num">8</span>
+        <div class="track-info">
+          <img src="https://picsum.photos/seed/myt1/100" alt="">
+          <div class="track-meta">
+            <a href="song.html" class="track-name" style="text-decoration:none; color:inherit;">Demo 1</a>
+            <span class="track-author">r3lllax</span>
+          </div>
+        </div>
+        <span class="track-author-col">r3lllax</span>
+        <span class="listens">312</span>
+        <span class="duration">2:48</span>
+      </div>
+    </div>
+
+    <div class="row wrap mt-24" style="justify-content: center; gap: 10px;">
+      <a href="songs.html" class="button-secondary">← Назад</a>
+      <a href="songs.html" class="button-secondary">Страница 1</a>
+      <a href="songs.html" class="button">2</a>
+      <a href="songs.html" class="button-secondary">3</a>
+      <a href="songs.html" class="button-secondary">Вперёд →</a>
+    </div>
+  </section>
+
+</template>
+
+<style scoped>
+
+</style>

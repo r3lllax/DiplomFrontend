@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/index.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contrast — Профиль</title>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <nav class="header-menu">
+                <a href="index.html" class="header-menu_link">Главная</a>
+                <a href="songs.html" class="header-menu_link">Треки</a>
+                <a href="playlists.html" class="header-menu_link">Плейлисты</a>
+                <a href="liked-songs.html" class="header-menu_link">Любимое</a>
+                <a href="statistics.html" class="header-menu_link">Статистика</a>
+                <a href="profile.html" class="header-menu_link active">Профиль</a>
+            </nav>
+            <input type="checkbox" name="menu" id="menu" />
+            <label for="menu">
+                <span class="brand">
+                    <img src="images/logo.png" alt="Logo" class="logo">
+                    <span class="menu-title">Contrast</span>
+                </span>
+            </label>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="profile-header">
+            <img src="https://picsum.photos/seed/avatar/300" alt="Аватар" class="avatar lg">
+            <div class="profile-info">
+                <span class="badge">Открытый профиль</span>
+                <span class="name">r3lllax</span>
+                <span class="email muted">turkevicaleksandr2@gmail.com</span>
+                <span class="muted">На Contrast с марта 2025</span>
+            </div>
+            <div class="profile-actions">
+                <a href="profile-edit.html" class="button">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    Редактировать
+                </a>
+                <a href="statistics.html" class="button-secondary">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                    Статистика
+                </a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="label">Прослушиваний</span>
+                    <span class="value">1 247</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Время прослушивания</span>
+                    <span class="value">82ч 14м</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Лайков</span>
+                    <span class="value">94</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Своих треков</span>
+                    <span class="value">12</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2>Мои плейлисты</h2>
+                <a href="playlist-edit.html" class="link-more">+ Создать</a>
+            </div>
+            <div class="card-grid">
+                <a href="playlist.html" class="card">
+                    <span class="cover">
+                        <img src="https://picsum.photos/seed/sigmas/400" alt="">
+                        <span class="play-overlay">
+                            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                    </span>
+                    <span class="card-title">Плейлист №1</span>
+                    <span class="card-sub">14 треков · приватный</span>
+                </a>
+                <a href="playlist.html" class="card">
+                    <span class="cover">
+                        <img src="https://picsum.photos/seed/chill/400" alt="">
+                        <span class="play-overlay">
+                            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                    </span>
+                    <span class="card-title">Lo-fi Evening</span>
+                    <span class="card-sub">23 трека</span>
+                </a>
+                <a href="playlist.html" class="card">
+                    <span class="cover">
+                        <img src="https://picsum.photos/seed/workout/400" alt="">
+                        <span class="play-overlay">
+                            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                    </span>
+                    <span class="card-title">Workout Heavy</span>
+                    <span class="card-sub">18 треков</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2>Мои треки</h2>
+                <a href="my-tracks.html" class="link-more">Все →</a>
+            </div>
+            <div class="track-list">
+                <div class="track-list-head">
+                    <span class="num">#</span>
+                    <span>Название</span>
+                    <span class="col-author">Автор</span>
+                    <span class="col-listens">Прослушиваний</span>
+                    <span class="duration">Время</span>
+                </div>
+                <div class="track-row">
+                    <span class="num">1</span>
+                    <div class="track-info">
+                        <img src="https://picsum.photos/seed/myt1/100" alt="">
+                        <div class="track-meta">
+                            <span class="track-name">Demo 1</span>
+                            <span class="track-author">r3lllax</span>
+                        </div>
+                    </div>
+                    <span class="track-author-col">r3lllax</span>
+                    <span class="listens">312</span>
+                    <span class="duration">2:48</span>
+                </div>
+                <div class="track-row">
+                    <span class="num">2</span>
+                    <div class="track-info">
+                        <img src="https://picsum.photos/seed/myt2/100" alt="">
+                        <div class="track-meta">
+                            <span class="track-name">Late Night Sketch</span>
+                            <span class="track-author">r3lllax</span>
+                        </div>
+                    </div>
+                    <span class="track-author-col">r3lllax</span>
+                    <span class="listens">198</span>
+                    <span class="duration">3:21</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 Contrast. Сделано для души.
+    </footer>
+
+    <div class="player" role="region" aria-label="Аудио-плеер">
+        <div class="player-info">
+            <img src="https://picsum.photos/seed/cherry/100" alt="">
+            <div class="player-meta">
+                <span class="player-track">Cherry Waves</span>
+                <span class="player-author">Deftones</span>
+            </div>
+            <button class="player-btn liked" aria-label="Лайк">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"/></svg>
+            </button>
+        </div>
+        <div class="player-controls">
+            <button class="player-btn" aria-label="Перемешать"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20l17-17"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+            <button class="player-btn" aria-label="Предыдущий"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
+            <button class="player-btn play" aria-label="Воспроизвести"><svg class="ico lg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="player-btn" aria-label="Следующий"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+            <button class="player-btn" aria-label="Повтор"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
+        </div>
+        <div class="player-progress">
+            <span>1:43</span>
+            <div class="bar"><div class="fill"></div></div>
+            <span>4:32</span>
+        </div>
+        <div class="player-extra">
+            <button class="player-btn" aria-label="Громкость"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></button>
+            <div class="volume"><div class="bar"><div class="fill"></div></div></div>
+        </div>
+    </div>
+</body>
+</html>

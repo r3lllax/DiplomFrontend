@@ -1,0 +1,72 @@
+/* ===== Home page specific ===== */
+.home-hero{
+    margin: 24px auto;
+    padding: 32px 24px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--bg-sceondary) 0%, var(--bg-tertiary) 100%);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.home-hero .Greeting{
+    font-family: 'Bold', sans-serif;
+}
+.home-hero .Greeting span{
+    font-family: 'ExtraBold';
+}
+.home-hero p{
+    color: var(--text-secondary);
+    max-width: 60ch;
+    line-height: 1.5rem;
+}
+.home-hero .hero-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+@media (min-width: 900px){
+    .home-hero{
+        padding: 48px 40px;
+    }
+}
+
+/* Quick links chips */
+.quick-links{
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 16px auto 24px;
+}
+@media (min-width: 700px){
+    .quick-links{ grid-template-columns: repeat(4, 1fr); }
+}
+.quick-link{
+    background-color: var(--bg-sceondary);
+    border-radius: var(--radius);
+    padding: 14px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Accent', sans-serif;
+    box-shadow: var(--shadow-sm);
+    transition: background-color .15s ease, transform .12s ease;
+}
+.quick-link:hover{
+    background-color: var(--bg-elevated);
+    transform: translateY(-2px);
+}
+.quick-link .ico-wrap{
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background-color: var(--black);
+    color: var(--text-alt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
