@@ -1,12 +1,12 @@
 <script setup>
 import { inject, ref } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
-import router from '@/router/index.js'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
+import { useRouter } from 'vue-router'
 const getToken = inject('getToken')
 const deleteToken = inject('deleteToken')
-
+const router = useRouter()
 const logout = async () => {
   const res = await apiFetch("GET",'/logout')
   if (res === null) {

@@ -4,6 +4,7 @@ import { onMounted, ref, watch } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { secondsToHms, secondsToMS } from '../helpers/times.js'
 import config from '@/config.json'
+import SongRow from '@/components/SongRow.vue'
 const userStats = ref({
   general:{
     likesCount: 0,
@@ -26,7 +27,7 @@ const LoadGeneralStats = async () => {
 }
 
 const LoadSongsStats = async (val) => {
-  const res = await apiFetch("GET",`/users/listen-statistics${listenTimeSort.value?'?countSort=true':''}`)
+  const res = await apiFetch("GET",`/users/listen-statistics?count=30&${listenTimeSort.value?'?countSort=true':''}`)
 
   if(res.ok){
     userStats.value.songs = res.statistics
@@ -47,6 +48,7 @@ const toggleSort = (val) => {
 watch(listenTimeSort,async (value, oldValue) => {
   await LoadSongsStats(value);
 })
+
 
 onMounted(async () => {
   await LoadGeneralStats();
@@ -98,18 +100,7 @@ onMounted(async () => {
   <path d="M7 10l5 5 5-5z"/>
 </svg></span>
       </div>
-      <div v-for="(song,index) in userStats.songs" :key="index" class="track-row">
-        <span class="num">{{index+1}}</span>
-        <div class="track-info">
-          <img :src="config.storageHost + song.volume_path" alt="" />
-          <div class="track-meta">
-            <span class="track-name">{{song.name}}</span>
-            <span class="track-author">{{ song.author }}</span>
-          </div>
-        </div>
-        <span class="listens">{{song.listens}}</span>
-        <span class="duration">{{secondsToHms(song.listen_time,true)}}</span>
-      </div>
+      <SongRow v-for="(song,index) in userStats.songs" :key="index" :song="song" :index="index"/>
     </div>
   </section>
 
@@ -124,17 +115,7 @@ onMounted(async () => {
         <span>Название</span>
         <span class="col-listens">Прослушиваний</span>
       </div>
-      <div v-for="(song,index) in userStats.mySongs" :key="index" class="track-row">
-        <span class="num">{{index+1}}</span>
-        <div class="track-info">
-          <img :src="config.storageHost + song.volume_path" alt="" />
-          <div class="track-meta">
-            <span class="track-name">{{song.name}}</span>
-            <span class="track-author">{{ song.author }}</span>
-          </div>
-        </div>
-        <span class="listens">{{song.listens}}</span>
-      </div>
+      <SongRow v-for="(song,index) in userStats.mySongs" :key="index" :index="index" :song="song"/>
     </div>
   </section>
 </template>

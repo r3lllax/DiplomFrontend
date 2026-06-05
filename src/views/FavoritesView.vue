@@ -1,5 +1,5 @@
 <script setup>
-import { inject, onMounted, ref, watch } from 'vue'
+import { inject, nextTick, onMounted, ref, watch } from 'vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import apiFetch from '@/helpers/apiFetch.js'
 import SongCard from '@/components/SongCard.vue'
@@ -7,27 +7,72 @@ import useJwtRefresher from '@/hooks/useJwtRefresher.js'
 import { numToWord } from '../helpers/numbers.js'
 import { secondsToHms } from '../helpers/times.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
 
-const songs = ref()
+const songs = ref([])
 const duration = ref()
-const isLoading = ref(false)
 const { state,playTrack } = usePlayer();
-
-const payload = inject('payload')
-const loadSongs = async (from=0,count=30) => {
-  if(isLoading.value) return
-
-  songs.value = null
-  isLoading.value = true
-
-  const res = await apiFetch("GET",`/users/${payload.value.userID}/likes?start=${from}&count=${count}`)
-  if (res.ok) {
-    songs.value = res.songs
-    duration.value = res.duration
+const options = ref({
+  totalRows:0,
+  isLoading:false,
+  canLoadMore:true,
+  pagination:{
+    currentPage:1,
+    from:0,
+    count:30
   }
-  isLoading.value = false
+})
+const payload = inject('payload')
+
+
+const loadMoreTracks = async () => {
+  if (options.value.isLoading || !options.value.canLoadMore) return
+
+  options.value.isLoading = true
+  const { from, count } = options.value.pagination
+
+  try {
+    const res = await apiFetch("GET",`/users/${payload.value.userID}/likes?start=${from}&count=${count}`)
+
+    if (res.songs?.length) {
+      songs.value.push(...res.songs)
+      options.value.totalRows = res.totalRows
+      options.value.pagination.from += count
+      options.value.pagination.currentPage ++
+      duration.value = res.duration
+
+      if (res.songs?.length < count) {
+        options.value.canLoadMore = false
+        finish()
+      } else {
+        await nextTick()
+        if (triggerRef.value && isTriggerVisible() && options.value.canLoadMore && !options.value.isLoading) {
+          loadMoreTracks() // рекурсивно грузим следующую страницу
+        }
+      }
+    } else {
+      options.value.canLoadMore = false
+      finish()
+    }
+  } catch (err) {
+    console.error('Ошибка подгрузки:', err)
+    options.value.canLoadMore = false
+    finish()
+  } finally {
+    options.value.isLoading = false
+  }
 }
 
+const { triggerRef, finish } = useInfiniteScroll(loadMoreTracks, {
+  rootMargin: '0px 0px 0px 0px',
+})
+function isTriggerVisible() {
+  if (!triggerRef.value) return false
+  const rect = triggerRef.value.getBoundingClientRect()
+  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const windowHeight = window.innerHeight
+  return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
+}
 
 
 function play(track, index) {
@@ -38,8 +83,8 @@ watch(songs,(newSongs,oldSongs)=>{
     state.playlist=newSongs;
   }
 })
-onMounted(async ()=> {
-  await loadSongs();
+onMounted( ()=> {
+  loadMoreTracks()
 })
 const playFromZero = () =>{
   if(state.isPlaying) return;
@@ -79,7 +124,7 @@ const playByShuffle = () => {
       <h1 class="title">Любимые треки</h1>
       <p class="description">Всё, что вы лайкнули, в одном месте.</p>
       <div class="meta-row">
-        <span>{{songs?.length}} {{ numToWord(songs?.length,["трек","трека","треков"]) }}</span>
+        <span>{{options.totalRows}} {{ numToWord(songs?.length,["трек","трека","треков"]) }}</span>
         <span>·</span>
         <span>{{secondsToHms(duration)}}</span>
       </div>
@@ -114,6 +159,11 @@ const playByShuffle = () => {
   <section class="section">
     <div class="card-grid">
       <SongCard v-for="(song,index) in songs" :play="play" :song="song" :idx="index" />
+      <div ref="triggerRef" class="scroll-trigger">
+        <div v-if="options.isLoading" class="loader">
+          <span>Загрузка...</span>
+        </div>
+      </div>
     </div>
 
 <!--    <div class="track-list">-->

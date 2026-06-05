@@ -1,7 +1,7 @@
 <template>
   <div v-if="state.isVisible && hasTrack" class="player" role="region" aria-label="Аудио-плеер">
     <div class="player-info">
-      <img :src="coverUrl" alt="" />
+      <img :src="state.currentTrack.volume_path?config.storageHost +state.currentTrack.volume_path:state.currentTrack.userInfo.photo_file?config.storageHost +state.currentTrack.userInfo.photo_file:config.storageHost+'/photos/no_pfp.jpg'" />
       <div class="player-meta">
         <span class="player-track">{{ state.currentTrack.name }}</span>
         <span class="player-author">{{ state.currentTrack.author }}</span>

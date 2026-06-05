@@ -160,7 +160,7 @@ const router = createRouter({
     {
       name: 'songEdit',
       path: '/songs/:id/edit',
-      component: () => import('@/views/SongCreateView.vue'),
+      component: () => import('@/views/SongEditView.vue'),
       meta: {
         auth: {
           onlyAuthorized: true,

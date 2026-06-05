@@ -464,7 +464,6 @@ input[type='file'] {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  text-decoration: none;
   color: inherit;
   transition:
     transform 0.15s ease,
@@ -501,6 +500,7 @@ input[type='file'] {
   -webkit-box-orient: vertical;
 }
 .card .card-sub {
+  text-decoration: none;
   color: var(--text-muted);
   font-size: 0.85rem;
   overflow: hidden;
@@ -508,7 +508,7 @@ input[type='file'] {
   white-space: nowrap;
 }
 
-.cover .play-overlay {
+.card .play-overlay {
   position: absolute;
   right: 8px;
   bottom: 8px;
@@ -1337,4 +1337,12 @@ footer {
 
 .mini-mini-player:hover .note-icon {
   transform: rotate(5deg) scale(1.1);
+}
+
+
+.scroll-trigger {
+  padding: 10px;
+  height: 20px;          /* маленькая высота, чтобы он был в потоке */
+  margin-top: 10px;
+  pointer-events: none;
 }

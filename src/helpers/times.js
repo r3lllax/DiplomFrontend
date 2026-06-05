@@ -15,7 +15,7 @@ export function secondsToHms(totalSeconds,pocket = false) {
   const secondsWord = numToWord(seconds,['секунда','секунды','секунд'])
   let str;
   if (pocket){
-    str = `${hours>0?hours + "ч":""} ${minutes>0 && hours===0? minutes+ "м":""}`
+    str = `${hours>0?hours + "ч":""} ${minutes>0? minutes+ "м":""}`
   } else {
     str = `${hours>0?hours + " " +hoursWord:""} ${minutes>0 && hours===0? minutes+ " " +minutesWord:""} ${seconds} ${secondsWord}`
   }
@@ -28,4 +28,9 @@ export function secondsToMS(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
   return `${minutes}:${seconds}`
+}
+
+export function convertDateTimeToLocal (originalDate){
+  const date = new Date(originalDate)
+  return `${date.toLocaleDateString()} - ${date.toLocaleTimeString()}`
 }

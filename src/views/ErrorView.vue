@@ -1,4 +1,47 @@
-<script setup></script>
+<script setup>
+
+import { useRoute } from 'vue-router'
+import { onMounted, ref, watch } from 'vue'
+import { usePlayer } from '@/hooks/usePlayer.js'
+import apiFetch from '@/helpers/apiFetch.js'
+import SongCard from '@/components/SongCard.vue'
+
+const route = useRoute()
+
+const error = route.name === "forbidden"?"403" : "404"
+const message = route.name === "forbidden"
+  ? "Доступ ограничен. Возможно, ссылка устарела или изменилась приватность ресурса. Но у нас есть для вас кое-что ещё."
+  : "Кажется, этот трек не найден. Возможно, ссылка устарела или страница была удалена. Но у нас есть для вас кое-что ещё."
+
+
+const songs = ref()
+const isLoading = ref(false)
+const { playTrack } = usePlayer();
+const {state} = usePlayer()
+const loadSongs = async (from=0,count=5) => {
+
+  songs.value = null
+  isLoading.value = true
+  const res = await apiFetch("GET",`/songs/?start=${from}&count=${count}&sorted=true`)
+  if (res.ok) {
+    songs.value = res.data
+  }
+  isLoading.value = false
+}
+
+
+watch(songs,(newSongs,oldSongs)=>{
+  if(newSongs){
+    state.playlist=newSongs;
+  }
+})
+function play(track, index) {
+  playTrack(track, index, songs.value);
+}
+onMounted(async ()=> {
+  await loadSongs();
+})
+</script>
 
 <template>
   <div class="error-hero">
@@ -12,11 +55,10 @@
     <!--        <line x1="16" y1="4" x2="16" y2="7" />-->
     <!--      </svg>-->
     <!--    </div>-->
-    <div class="error-code">404</div>
+    <div class="error-code">{{ error }}</div>
     <h1>Страница утеряна в ритме</h1>
     <p>
-      Кажется, этот трек не найден. Возможно, ссылка устарела или страница была удалена. Но у нас
-      есть для вас кое-что ещё.
+      {{ message }}
     </p>
     <div class="error-actions">
       <RouterLink :to="{name:'home'}" class="button">
@@ -33,61 +75,13 @@
     </div>
   </div>
 
-  <!-- блок рекомендаций: популярные треки, чтобы удержать пользователя -->
   <section class="section">
     <div class="section-header">
-      <h2>Возможно, вам понравится</h2>
-      <a href="songs.html" class="link-more">все треки →</a>
+      <h2>Возможно, вам понравятся популярные треки</h2>
+      <RouterLink :to="{name:'songs'}" class="link-more">все треки →</RouterLink>
     </div>
     <div class="card-grid">
-      <a href="song.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/id/107/400/400" alt="обложка" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Lost Frequencies</span>
-        <span class="card-sub">Are You With Me</span>
-      </a>
-      <a href="song.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/id/29/400/400" alt="обложка" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Midnight City</span>
-        <span class="card-sub">M83</span>
-      </a>
-      <a href="song.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/id/155/400/400" alt="обложка" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Blinding Lights</span>
-        <span class="card-sub">The Weeknd</span>
-      </a>
-      <a href="song.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/id/96/400/400" alt="обложка" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">After Dark</span>
-        <span class="card-sub">Mr.Kitty</span>
-      </a>
+      <SongCard v-for="(song,index) in songs" :play="play" :song="song" :idx="index" />
     </div>
   </section>
 </template>

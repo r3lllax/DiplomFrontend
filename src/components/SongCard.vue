@@ -1,6 +1,8 @@
 <script setup>
 import config from '@/config.json'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import PlayingWaves from '@/components/PlayingWaves.vue'
+import apiFetch from '@/helpers/apiFetch.js'
 import { ref } from 'vue'
 const props = defineProps({
   song:{
@@ -15,25 +17,64 @@ const props = defineProps({
   }
 })
 
+const isLoading = ref(false)
+const {state} = usePlayer()
 
+async function toggleLike() {
+  if (isLoading.value) return;
+
+  isLoading.value = true;
+  let res;
+  if (props.song.is_liked){
+    res = await apiFetch("POST",`/songs/${props.song.id}/unlike`)
+    if (res.ok ){
+      props.song.is_liked = false;
+      if (state.currentTrack.id === props.song.value.id){
+        state.currentTrack.is_liked = false;
+      }
+    }
+  }else {
+    res = await apiFetch("POST",`/songs/${props.song.id}/like`)
+    if (res.ok){
+      props.song.is_liked = true;
+      if (state.currentTrack.id === props.song?.id){
+        state.currentTrack.is_liked = true;
+      }
+    }
+  }
+
+  isLoading.value = false;
+}
 
 </script>
 
 <template>
-  <div class="card">
-        <span class="cover">
-          <img :src="song.volume_path?config.storageHost +song.volume_path:config.storageHost +song.userInfo.photo_file" alt="" />
-          <span class="play-overlay" style="cursor: pointer" @click="play(song,idx)">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-    <span class="card-title">{{song.name}}</span>
-    <span class="card-sub">{{song.author}}</span>
-  </div>
+    <RouterLink :to="{name:'song',params:{id:song?.id}}" class="card">
+      <span class="cover">
+        <img :src="song.volume_path?config.storageHost +song.volume_path:song.userInfo.photo_file?config.storageHost +song.userInfo.photo_file:config.storageHost+'/photos/no_pfp.jpg'" alt="" />
+      </span>
+      <span class="card-title">{{song.name}}</span>
+      <span class="card-sub">{{song.author}}</span>
+<!--      Проверка при нажатии что трек уже играет-->
+
+      <span class="play-overlay" style="cursor: pointer" @click.prevent="play(song,idx)">
+        <PlayingWaves :count="3" high="-5px" :color="'#fff'" v-if="state.currentTrack?.id === song?.id" />
+        <svg v-else class="ico" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+    </span>
+      <span class="play-overlay" style="cursor: pointer;  top: 6px; left: 6px;" @click.prevent="toggleLike" >
+        <svg class="ico" viewBox="0 0 24 24" :fill="song.is_liked?'#B14545FF':'currentColor'">
+          <path
+            d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"
+          />
+        </svg>
+    </span>
+    </RouterLink>
 </template>
 
 <style scoped>
-
+.card{
+  text-decoration: none !important;
+}
 </style>

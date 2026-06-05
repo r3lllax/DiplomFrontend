@@ -1,15 +1,98 @@
 <script setup>
+
+import { useRoute, useRouter } from 'vue-router'
+import { inject, onMounted, ref } from 'vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import config from '@/config.json'
+import BaseInput from '@/components/BaseInput.vue'
+import BaseFileUpload from '@/components/BaseFileUpload.vue'
+import BaseCheckbox from '@/components/BaseCheckbox.vue'
+import { usePlayer } from '@/hooks/usePlayer.js'
+const router = useRouter()
+const route = useRoute()
+const {state,next} = usePlayer()
+const payload = inject('payload')
+const form = ref({
+  song:{},
+  errors:{},
+  isLoading:false
+})
+
+const loadTrack = async () => {
+  form.value.isLoading = true
+  const res = await apiFetch("GET",`/songs/${route.params.id}`)
+  if (res.ok){
+    form.value.song = res.songInfo
+    form.value.song.originalIsAvailable = res.songInfo.isAvailable
+    if (payload.userID !==form.value.song?.userInfo?.id){
+      router.push({ name: "forbidden"})
+    }
+
+  }
+  form.value.isLoading = false
+}
+
+const save = async ()=>{
+  if (form.value.isLoading)return
+
+  const formData = new FormData();
+  if (form.value.song.name != null){
+    formData.append('name',form.value.song.name)
+  }
+  if (form.value.song.author != null){
+    formData.append('author',form.value.song.author)
+  }
+  if (form.value.song.volume != null){
+    formData.append('volume',form.value.song.volume)
+  }
+  if (form.value.song.audio != null){
+    formData.append('audio',form.value.song.audio)
+  }
+  form.value.errors = {}
+
+  form.value.isLoading = true
+  const res = await apiFetch("PATCH",`/songs/${route.params.id}`,formData)
+  form.value.isLoading = false
+
+  if (res.errors){
+    form.value.errors = res.errors
+    return
+  }
+  if(form.value.song.originalIsAvailable !== form.value.song.isAvailable){
+    const res = await apiFetch("PATCH",`/songs/${route.params.id}/set-available/${form.value.song.isAvailable.toString()}`)
+  }
+
+  router.push({ name: "songs", params: { id: form.value.song.id } })
+
+}
+
+const deleteSong = async () => {
+  const res = await apiFetch("DELETE",`/songs/${route.params.id}`)
+  if (res.ok){
+    if (state.currentTrack?.id === route.params.id){
+      next();
+    }
+    state.playlist = state.playlist.filter(track => track.id !== route.params.id);
+    state.originalPlaylist = state.originalPlaylist.filter(track => track.id !== route.params.id);
+
+    router.push({ name: "songs",})
+  }
+}
+
+onMounted(()=>{
+  loadTrack()
+})
 </script>
 
 <template>
-  <form class="form">
+  <form v-if="form.song" @submit.prevent="save" class="form">
     <h2>Редактирование трека</h2>
     <span class="secondary">Изменяйте только нужные поля — остальные останутся без изменений.</span>
 
     <div class="form-field">
       <span>Текущая обложка</span>
       <img
-        src="https://picsum.photos/seed/cherry/600"
+        :src="form.song.volumePath?config.storageHost +form.song.volumePath:form.song.userInfo?.photo_file?config.storageHost +form.song.userInfo?.photo_file:config.storageHost+'/photos/no_pfp.jpg'"
         alt="Обложка"
         style="
           width: 160px;
@@ -20,47 +103,38 @@
         "
       />
     </div>
+    <BaseInput v-model="form.song.name" label="Название" placeholder="" :error="form.errors?.name" />
+    <BaseInput v-model="form.song.author" label="Автор" placeholder="" :error="form.errors?.author" />
 
-    <div class="form-field">
-      <label for="name">Название</label>
-      <input name="name" id="name" type="text" class="input" value="Вишневые волны" />
-    </div>
-    <div class="form-field">
-      <label for="author">Автор</label>
-      <input name="author" id="author" type="text" class="input" value="Deftones" />
-    </div>
+    <BaseFileUpload v-model="form.song.volume" label="Новая обложка" accept="image/*" :error="form.errors?.volume" @photo-deleted="()=>{
+        if (form.errors.volume != null){
+          form.errors.volume = null
+        }
+      }" >
+      <span>Нажмите</span>
+      <span>или</span>
+      <span>перетащите файл сюда</span>
+    </BaseFileUpload>
 
-    <div class="form-field">
-      <span>Новая обложка</span>
-      <input name="volume" id="volume" type="file" accept="image/*" />
-      <label for="volume" class="dropzone">
-        <span>Заменить</span>
-        <span>или</span>
-        <span>перетащите изображение сюда</span>
-      </label>
-    </div>
+    <BaseFileUpload v-model="form.song.audio" label="Новый аудиофайл" accept="audio/*" :error="form.errors?.audio" @photo-deleted="()=>{
+        if (form.errors.photo != null){
+          form.errors.photo = null
+        }
+      }" >
+      <span>Заменить</span>
+      <span>или</span>
+      <span>перетащите .mp3 / .wav сюда</span>
+    </BaseFileUpload>
 
-    <div class="form-field">
-      <span>Новый аудиофайл</span>
-      <input name="audio" id="audio" type="file" accept="audio/*" />
-      <label for="audio" class="dropzone">
-        <span>Заменить</span>
-        <span>или</span>
-        <span>перетащите .mp3 / .wav сюда</span>
-      </label>
-    </div>
+    <BaseCheckbox v-model="form.song.isAvailable" label-left="Трек доступен другим пользвателям" hint="Снимите галочку, чтобы временно скрыть трек.">
 
-    <div class="form-field">
-      <label class="row space-between" style="cursor: pointer">
-        <span>Трек доступен другим пользователям</span>
-        <input type="checkbox" name="available" checked style="width: 18px; height: 18px" />
-      </label>
-      <span class="secondary">Снимите галочку, чтобы временно скрыть трек.</span>
-    </div>
+    </BaseCheckbox>
 
     <div class="form-buttons">
       <button class="button" type="submit">Сохранить</button>
-      <RouterLink :to="{name:'song',params:{id:0}}" class="button-secondary">Отмена</RouterLink>
+      <button @click.prevent="()=>{
+        router.back();
+      }" class="button-secondary">Отмена</button>
     </div>
   </form>
 
@@ -70,7 +144,7 @@
       >Это действие нельзя отменить. Трек будет удалён из всех плейлистов.</span
     >
     <div class="form-buttons">
-      <button type="button" class="button-danger">
+      <button type="button" class="button-danger" @click.prevent="deleteSong">
         <svg
           class="ico"
           viewBox="0 0 24 24"
@@ -86,7 +160,9 @@
         </svg>
         Удалить трек
       </button>
-      <RouterLink :to="{name:'song',params:{id:0}}" class="button-secondary">Отмена</RouterLink>
+      <button @click.prevent="()=>{
+        router.back();
+      }" class="button-secondary">Отмена</button>
     </div>
   </form>
 </template>

@@ -1,17 +1,17 @@
 <script setup>
 
-import { onMounted, ref, watch } from 'vue'
+import { inject, onMounted, ref, watch } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import SongCard from '@/components/SongCard.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import SongRow from '@/components/SongRow.vue'
+const payload = inject('payload')
 
 const songs = ref()
 const isLoading = ref(false)
 const { playTrack } = usePlayer();
-
 const {state} = usePlayer()
 const loadSongs = async (from=0,count=5) => {
-  if(isLoading.value) return
 
   songs.value = null
   isLoading.value = true
@@ -23,6 +23,17 @@ const loadSongs = async (from=0,count=5) => {
 }
 
 
+const recentlyTracks = ref([])
+const loadRecentlyTracks = async () => {
+
+  recentlyTracks.value = null
+  isLoading.value = true
+  const res = await apiFetch("GET",`/users/listen-statistics/recently`)
+  if (res.ok) {
+    recentlyTracks.value = res.statistics
+  }
+  isLoading.value = false
+}
 
 function play(track, index) {
   playTrack(track, index, songs.value);
@@ -35,13 +46,19 @@ watch(songs,(newSongs,oldSongs)=>{
 
 onMounted(async ()=> {
   await loadSongs();
+  await loadRecentlyTracks();
 })
 
 </script>
 
 <template>
   <section class="home-hero">
-    <h1 class="Greeting">Добро пожаловать в <span>Contrast</span></h1>
+    <h1 class="Greeting">Добро пожаловать в <span>Contrast</span>
+      <template v-if="payload.userName">
+        <span>, </span>
+        <span>{{payload.userName}}</span>
+      </template>
+    </h1>
     <p>
       Слушайте, лайкайте и собирайте свои плейлисты. Загружайте собственные треки и делитесь ими с
       другими.
@@ -215,49 +232,10 @@ onMounted(async ()=> {
       <div class="track-list-head">
         <span class="num">#</span>
         <span>Название</span>
-        <span class="col-author">Автор</span>
         <span class="col-listens">Прослушиваний</span>
-        <span class="duration">Время</span>
+        <span class="duration">Последнее прослушивание</span>
       </div>
-      <div class="track-row">
-        <span class="num">1</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/cherry/100" alt="" />
-          <div class="track-meta">
-            <span class="track-name">Cherry Waves</span>
-            <span class="track-author">Deftones</span>
-          </div>
-        </div>
-        <span class="track-author-col">Deftones</span>
-        <span class="listens">128</span>
-        <span class="duration">4:32</span>
-      </div>
-      <div class="track-row">
-        <span class="num">2</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/rory/100" alt="" />
-          <div class="track-meta">
-            <span class="track-name">Rory in early 20s</span>
-            <span class="track-author">Ai Wade Sitty</span>
-          </div>
-        </div>
-        <span class="track-author-col">Ai Wade Sitty</span>
-        <span class="listens">87</span>
-        <span class="duration">3:12</span>
-      </div>
-      <div class="track-row">
-        <span class="num">3</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/grey/100" alt="" />
-          <div class="track-meta">
-            <span class="track-name">Grey Skies</span>
-            <span class="track-author">Anomalia</span>
-          </div>
-        </div>
-        <span class="track-author-col">Anomalia</span>
-        <span class="listens">42</span>
-        <span class="duration">5:08</span>
-      </div>
+      <SongRow v-for="(song,index) in recentlyTracks" :song="song" :index="index" :key="index" :withTimeStamp="true" />
     </div>
   </section>
 </template>

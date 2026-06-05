@@ -1,8 +1,9 @@
 <template>
   <div class="form-field">
     <label class="checkbox-label" :class="{ 'row-space-between': layout === 'row-space-between' }">
-      <span v-if="labelLeft" class="label-text">{{ labelLeft }}</span>
+      <span v-if="labelLeft"  class="label-text">{{ labelLeft }}</span>
       <input
+        style="margin: 0 20px"
         type="checkbox"
         :checked="modelValue"
         :disabled="disabled"

@@ -3,8 +3,8 @@
 import { inject, ref } from 'vue'
 import BaseInput from '@/components/BaseInput.vue'
 import apiFetch from '@/helpers/apiFetch.js'
-import router from '@/router/index.js'
-
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const form = ref({
   form:{
     email:'',
