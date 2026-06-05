@@ -15,7 +15,7 @@ const loadSongs = async (from=0,count=5) => {
 
   songs.value = null
   isLoading.value = true
-  const res = await apiFetch("GET",`/songs/?start=${from}&count=${count}`)
+  const res = await apiFetch("GET",`/songs/?start=${from}&count=${count}&sorted=true`)
   if (res.ok) {
     songs.value = res.data
   }

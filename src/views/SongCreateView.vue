@@ -1,38 +1,79 @@
-<script setup></script>
+<script setup>
+import { inject, ref } from 'vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import BaseInput from '@/components/BaseInput.vue'
+import BaseFileUpload from '@/components/BaseFileUpload.vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const form = ref({
+  form:{
+    name:'',
+    author:'',
+    volume:null,
+    audio:null,
+  },
+  errors:[],
+  isLoading:false
+})
+
+
+const create = async () => {
+  if (form.value.isLoading) return;
+  form.value.errors = []
+  form.value.isLoading = true;
+
+  const formData = new FormData();
+
+  formData.append('name',form.value.form.name)
+  formData.append('author',form.value.form.author)
+  if (form.value.form.volume != null){
+    formData.append('volume',form.value.form.volume)
+  }if (form.value.form.audio != null){
+    formData.append('audio',form.value.form.audio)
+  }
+
+  const res = await apiFetch("POST","/songs",formData)
+  form.value.isLoading = false;
+  if(res.errors){
+    form.value.errors = res.errors;
+    return;
+  }
+
+
+  await router.push({ name: "songs" })
+
+
+}
+
+
+</script>
 
 <template>
-  <form class="form">
+  <form class="form" @submit.prevent="create">
     <h2>Загрузка трека</h2>
     <span class="secondary">Заполните информацию о треке и выберите аудиофайл с обложкой.</span>
 
-    <div class="form-field">
-      <label for="name">Название</label>
-      <input name="name" id="name" type="text" class="input" placeholder="Cherry Waves" />
-    </div>
-    <div class="form-field">
-      <label for="author">Автор</label>
-      <input name="author" id="author" type="text" class="input" placeholder="Deftones" />
-    </div>
+    <BaseInput v-model="form.form.name" label="Название" placeholder="Название трека" :error="form.errors?.name" />
+    <BaseInput v-model="form.form.author" label="Автор" placeholder="Оригинальный исполнител(ь/и)" :error="form.errors?.author" />
+    <BaseFileUpload v-model="form.form.volume" label="Обложка" accept="image/*" :error="form.errors?.volume" @photo-deleted="()=>{
+        if (form.errors.volume != null){
+          form.errors.volume = null
+        }
+      }" >
+      <span>Нажмите</span>
+      <span>или</span>
+      <span>перетащите файл сюда</span>
+    </BaseFileUpload>
 
-    <div class="form-field">
-      <span>Обложка</span>
-      <input name="volume" id="volume" type="file" accept="image/*" />
-      <label for="volume" class="dropzone">
-        <span>Выбрать изображение</span>
-        <span>или</span>
-        <span>перетащите файл сюда</span>
-      </label>
-    </div>
-
-    <div class="form-field">
-      <span>Аудиофайл</span>
-      <input name="audio" id="audio" type="file" accept="audio/*" />
-      <label for="audio" class="dropzone">
-        <span>Выбрать .mp3 / .wav</span>
-        <span>или</span>
-        <span>перетащите файл сюда</span>
-      </label>
-    </div>
+    <BaseFileUpload v-model="form.form.audio" label="Аудиофайл" accept="audio/*" :error="form.errors?.audio" @photo-deleted="()=>{
+        if (form.errors.audio != null){
+          form.errors.audio = null
+        }
+      }" >
+      <span>Выбрать .mp3 / .wav</span>
+      <span>или</span>
+      <span>перетащите файл сюда</span>
+    </BaseFileUpload>
 
     <div class="form-buttons">
       <button class="button" type="submit">
@@ -51,7 +92,7 @@
         </svg>
         Загрузить
       </button>
-      <RouterLink :to="{name:'songs'}" class="button-secondary">Отмена</RouterLink>
+      <button @click.prevent="router.back()" class="button-secondary">Отмена</button>
     </div>
   </form>
 </template>

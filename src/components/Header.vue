@@ -3,7 +3,7 @@ import { inject, ref } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import router from '@/router/index.js'
 import { usePlayer } from '@/hooks/usePlayer.js'
-
+import PlayingWaves from '@/components/PlayingWaves.vue'
 const getToken = inject('getToken')
 const deleteToken = inject('deleteToken')
 
@@ -16,6 +16,8 @@ const logout = async () => {
 //   TODO: toast
 };
 const screenWidth = ref(window.innerWidth);
+
+
 const { state: playerState, toggleVisibility } = usePlayer();
 </script>
 
@@ -31,11 +33,10 @@ const { state: playerState, toggleVisibility } = usePlayer();
         <RouterLink v-if="getToken()?.length===0" :to="{name:'login'}" class="header-menu_link active">Вход</RouterLink>
         <a v-else @click.prevent="()=>{logout()}" style="cursor: pointer" class="header-menu_link active">Выход</a>
       </nav>
+
       <div v-if="playerState.currentTrack && !playerState.isVisible && screenWidth<900" class="mini-player" @click.stop="toggleVisibility">
         <!-- Анимированная волна -->
-        <div class="mini-waveform">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
+        <PlayingWaves v-if="playerState.isPlaying" :count="3" :high="'-5px'"/>
         <!-- Информация о треке -->
         <div class="mini-track-info">
           <span class="mini-track-name">{{ playerState.currentTrack.name }}</span>
@@ -60,4 +61,9 @@ const { state: playerState, toggleVisibility } = usePlayer();
   </header>
 </template>
 
-<style scoped></style>
+<style scoped>
+.header-menu_link.router-link-exact-active {
+  background-color: var(--black-soft);
+}</style>
+
+

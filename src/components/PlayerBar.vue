@@ -89,7 +89,6 @@ const coverUrl = computed(() => {
 
 const isLoading = ref(false)
 async function toggleLike() {
-  // POST /tracks/:id/like
   if (isLoading.value) return;
 
   isLoading.value = true;

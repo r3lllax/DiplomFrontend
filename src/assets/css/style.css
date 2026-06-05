@@ -208,6 +208,7 @@ header:has(#menu:checked) .header-menu {
 .brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   text-decoration: none;
   color: var(--text-alt);
@@ -249,7 +250,6 @@ header:has(#menu:checked) .header-menu {
 
 /* Desktop header */
 @media (min-width: 900px) {
-
   header {
     flex-direction: row;
   }
@@ -598,9 +598,9 @@ input[type='file'] {
   white-space: nowrap;
 }
 .track-row .duration {
+  text-align: start ;
   color: var(--text-muted);
   font-size: 0.9rem;
-  text-align: right;
 }
 .track-row .row-actions {
   display: flex;
@@ -610,6 +610,9 @@ input[type='file'] {
 }
 
 @media (min-width: 700px) {
+  .entity-meta .type{
+    justify-content: start !important;
+  }
   .track-list-head,
   .track-row {
     grid-template-columns: 36px 3fr 2fr 1fr 80px;
@@ -865,6 +868,7 @@ input[type='file'] {
   letter-spacing: 0.04em;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -1096,6 +1100,7 @@ footer {
   .player-extra {
     display: flex;
   }
+
 }
 
 /* ===== 404 PAGE SPECIAL ===== */

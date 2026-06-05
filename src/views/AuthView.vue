@@ -24,6 +24,7 @@ const login = async () => {
   form.value.isLoading = false;
   if(res.errors){
     form.value.errors = res.errors;
+    return
   }
   if(res.accessToken){
     setToken(res.accessToken)

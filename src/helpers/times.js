@@ -1,6 +1,6 @@
 import { numToWord } from '@/helpers/numbers.js'
 
-export function secondsToHms(totalSeconds) {
+export function secondsToHms(totalSeconds,pocket = false) {
   const hours = Math.floor(totalSeconds / 3600);
   totalSeconds %= 3600
   const minutes = Math.floor(totalSeconds / 60)
@@ -13,8 +13,12 @@ export function secondsToHms(totalSeconds) {
   const hoursWord = numToWord(hours,['час','часа','часов'])
   const minutesWord = numToWord(minutes,['минута','минуты','минут'])
   const secondsWord = numToWord(seconds,['секунда','секунды','секунд'])
-
-  let str = `${hours>0?hours + " " +hoursWord:""} ${minutes>0 && hours===0? minutes+ " " +minutesWord:""} ${seconds} ${secondsWord}`
+  let str;
+  if (pocket){
+    str = `${hours>0?hours + "ч":""} ${minutes>0 && hours===0? minutes+ "м":""}`
+  } else {
+    str = `${hours>0?hours + " " +hoursWord:""} ${minutes>0 && hours===0? minutes+ " " +minutesWord:""} ${seconds} ${secondsWord}`
+  }
 
   return str
 }
