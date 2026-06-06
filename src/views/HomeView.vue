@@ -1,6 +1,6 @@
 <script setup>
 
-import { inject, onMounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import SongCard from '@/components/SongCard.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
@@ -11,7 +11,7 @@ const songs = ref()
 const isLoading = ref(false)
 const { playTrack } = usePlayer();
 const {state} = usePlayer()
-const loadSongs = async (from=0,count=5) => {
+const loadSongs = async (from=0,count=20) => {
 
   songs.value = null
   isLoading.value = true
@@ -35,11 +35,15 @@ const loadRecentlyTracks = async () => {
   isLoading.value = false
 }
 
+const mostPopular5Songs = computed(()=>{
+  return songs.value?songs.value.slice(0,5):songs.value
+})
+
 function play(track, index) {
   playTrack(track, index, songs.value);
 }
 watch(songs,(newSongs,oldSongs)=>{
-  if(newSongs){
+  if(newSongs && !state.isPlaying){
     state.playlist=newSongs;
   }
 })
@@ -162,7 +166,7 @@ onMounted(async ()=> {
     </div>
     <div class="card-grid">
 
-      <SongCard v-for="(song,index) in songs" :play="play" :song="song" :idx="index" />
+      <SongCard v-for="(song,index) in mostPopular5Songs" :play="play" :song="song" :idx="index" />
     </div>
   </section>
 

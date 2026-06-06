@@ -7,10 +7,8 @@ import PlayerBar from '@/components/PlayerBar.vue'
 import { useRoute } from 'vue-router'
 import { usePlayer } from '@/hooks/usePlayer.js'
 
-
 const token = ref(localStorage.getItem('token') || "")
 const { state: playerState, toggleVisibility } = usePlayer();
-
 const setToken = (newToken) => {
   localStorage.setItem('token', newToken)
   syncToken()
@@ -31,12 +29,10 @@ const syncToken = () => {
   token.value = localStorage.getItem('token')
 }
 
-
 const { payload, invalidToken } = useJwtRefresher(token, setToken);
 provide('payload',payload)
 
 provide('deleteToken',deleteToken)
-
 
 const route = useRoute();
 const isAuthenticated  = token.value?.length>0;

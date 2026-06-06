@@ -1,43 +1,172 @@
-<script setup></script>
+<script setup>
+import { useRoute, useRouter } from 'vue-router'
+import { inject, nextTick, onMounted, ref } from 'vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
+import config from '@/config.json'
+import { numToWord } from '../helpers/numbers.js'
+import { secondsToHms } from '../helpers/times.js'
+import SongRow from '@/components/SongRow.vue'
+import { usePlayer } from '@/hooks/usePlayer.js'
+const payload = inject('payload')
+const route = useRoute()
+const router = useRouter()
+const isLoading = ref(false)
+const {state,playTrack} = usePlayer()
+const playlist = ref()
+const songs = ref([])
+const options = ref({
+  totalRows:0,
+  isLoading:false,
+  canLoadMore:true,
+  pagination:{
+    currentPage:1,
+    from:0,
+    count:30
+  }
+})
+
+const loadPlaylistInfo = async () => {
+  options.isLoading = true
+  const res = await apiFetch("GET",`/playlists/${route.params.id}`)
+  options.isLoading = false
+  if (res.ok) {
+    playlist.value = res.playlist_info
+  } else if (res.code===403){
+    router.push({ name: "forbidden"})
+  } else if (res.code===404){
+    router.push({ name: "notfound"})
+  }
+}
+
+const loadMoreSongs = async () => {
+  if (options.value.isLoading || !options.value.canLoadMore) return
+
+  options.value.isLoading = true
+  const { from, count } = options.value.pagination
+
+  try {
+    const res = await apiFetch("GET",`/playlists/${route.params.id}/songs?start=${from}&count=${count}`)
+
+    if (res.songs?.length) {
+      songs.value.push(...res.songs.map(song => ({
+        ...song,
+        volume_path: song.volumePath,
+        file_path: song.filePath
+      })));      options.value.totalRows = res.totalRows
+      options.value.pagination.from += count
+      options.value.pagination.currentPage ++
+
+      if (res.songs?.length < count) {
+        options.value.canLoadMore = false
+        finish()
+      } else {
+        await nextTick()
+        if (triggerRef.value && isTriggerVisible() && options.value.canLoadMore && !options.value.isLoading) {
+          loadMoreSongs() // рекурсивно грузим следующую страницу
+        }
+      }
+    } else {
+      options.value.canLoadMore = false
+      finish()
+    }
+  } catch (err) {
+    console.error('Ошибка подгрузки:', err)
+    options.value.canLoadMore = false
+    finish()
+  } finally {
+    options.value.isLoading = false
+  }
+}
+
+const { triggerRef, finish } = useInfiniteScroll(loadMoreSongs, {
+  rootMargin: '0px 0px 0px 0px',
+})
+function isTriggerVisible() {
+  if (!triggerRef.value) return false
+  const rect = triggerRef.value.getBoundingClientRect()
+  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const windowHeight = window.innerHeight
+  return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
+}
+function play(track, index) {
+  playTrack(track, index, songs.value);
+}
+const playFromZero = () =>{
+  if(state.isPlaying) return;
+  const song = songs.value[0]
+  play(song,0)
+}
+
+async function toggleLike() {
+  if (isLoading.value) return;
+
+  isLoading.value = true;
+  let res;
+  if (playlist.value.is_liked){
+    res = await apiFetch("POST",`/playlists/${playlist.value.id}/unlike`)
+    if (res==null ){
+      playlist.value.is_liked = false;
+    }
+  }else {
+    res = await apiFetch("POST",`/playlists/${playlist.value.id}/like`)
+    if (res==null){
+      playlist.value.is_liked = true;
+    }
+  }
+
+  isLoading.value = false;
+}
+onMounted(()=>{
+  loadPlaylistInfo()
+  loadMoreSongs()
+})
+
+</script>
 
 <template>
-  <section class="entity-hero">
+  <section v-if="playlist" class="entity-hero">
     <div class="entity-cover">
-      <img src="https://picsum.photos/seed/sigmas/600" alt="Обложка плейлиста" />
+      <img :src="playlist.volume_path
+          ?config.storageHost+playlist.volume_path
+          :playlist.userInfo.photo_file
+            ?config.storageHost+playlist.userInfo.photo_file
+            :config.storageHost+'/photos/no_pfp.jpg'" alt="Обложка плейлиста" />
     </div>
     <div class="entity-meta">
-      <span class="type">Плейлист · <span class="badge private">приватный</span></span>
-      <h1 class="title">Плейлист №1</h1>
-      <p class="description">Собрано для тех, кто понимает.</p>
+      <span class="type">Плейлист · <span class="badge" :class="{'private':playlist.is_private}">{{playlist.is_private?"Приватный":"Общедоступный"}}</span></span>
+      <h1 class="title">{{playlist.name}}</h1>
+      <p class="description">{{ playlist.description?playlist.description:"Описание отсутствует" }}</p>
       <div class="meta-row">
-        <RouterLink :to="{name:'profile'}" class="row" style="text-decoration: none; color: inherit; gap: 8px">
+        <RouterLink :to="{name:'user',params:{id:playlist.userInfo.id}}" class="row" style="text-decoration: none; color: inherit; gap: 8px">
           <img
-            src="https://picsum.photos/seed/avatar/100"
-            alt=""
+            :src="playlist.userInfo.photo_file
+            ?config.storageHost+playlist.userInfo.photo_file
+            :config.storageHost+'/photos/no_pfp.jpg'"
             class="avatar sm"
             style="width: 28px; height: 28px"
           />
-          <span>r3lllax</span>
+          <span>{{playlist.userInfo.name}}</span>
         </RouterLink>
         <span>·</span>
-        <span>14 треков</span>
+        <span>{{playlist.songs_count}} {{ numToWord(playlist.songs_count,["трек","трека","треков"]) }}</span>
         <span>·</span>
-        <span>52 мин</span>
+        <span>{{ secondsToHms(playlist.duration) }}</span>
       </div>
       <div class="entity-actions">
-        <button type="button" class="button">
+        <button type="button" class="button" @click.prevent="playFromZero">
           <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
           Слушать
         </button>
-        <button type="button" class="button-secondary">
-          <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
+        <button type="button" class="button-secondary" @click.prevent="toggleLike">
+          <svg class="ico" viewBox="0 0 24 24" :fill="playlist.is_liked?'#B14545FF':'currentColor'">
             <path
               d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"
             />
           </svg>
-          Лайкнуть
+          <template v-if="!playlist.is_liked">Лайкнуть</template>
         </button>
-        <RouterLink :to="{name:'playlistEdit',params:{id:0}}" class="button-secondary">
+        <RouterLink v-if="payload.userID===playlist.userInfo.id" :to="{name:'playlistEdit',params:{id:0}}" class="button-secondary">
           <svg
             class="ico"
             viewBox="0 0 24 24"
@@ -61,85 +190,10 @@
       <div class="track-list-head">
         <span class="num">#</span>
         <span>Название</span>
-        <span class="col-author">Автор</span>
         <span class="col-listens">Прослушиваний</span>
         <span class="duration">Время</span>
       </div>
-      <div class="track-row">
-        <span class="num">1</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/cherry/100" alt="" />
-          <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
-              >Cherry Waves</a
-            >
-            <span class="track-author">Deftones</span>
-          </div>
-        </div>
-        <span class="track-author-col">Deftones</span>
-        <span class="listens">12 384</span>
-        <span class="duration">4:32</span>
-      </div>
-      <div class="track-row">
-        <span class="num">2</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/grey/100" alt="" />
-          <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
-              >Grey Skies</a
-            >
-            <span class="track-author">Anomalia</span>
-          </div>
-        </div>
-        <span class="track-author-col">Anomalia</span>
-        <span class="listens">3 218</span>
-        <span class="duration">5:08</span>
-      </div>
-      <div class="track-row">
-        <span class="num">3</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/midnight/100" alt="" />
-          <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
-              >Midnight Drive</a
-            >
-            <span class="track-author">Lumen</span>
-          </div>
-        </div>
-        <span class="track-author-col">Lumen</span>
-        <span class="listens">5 433</span>
-        <span class="duration">3:47</span>
-      </div>
-      <div class="track-row">
-        <span class="num">4</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/rory/100" alt="" />
-          <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
-              >Rory in early 20s</a
-            >
-            <span class="track-author">Ai Wade Sitty</span>
-          </div>
-        </div>
-        <span class="track-author-col">Ai Wade Sitty</span>
-        <span class="listens">8 712</span>
-        <span class="duration">3:12</span>
-      </div>
-      <div class="track-row">
-        <span class="num">5</span>
-        <div class="track-info">
-          <img src="https://picsum.photos/seed/aurora/100" alt="" />
-          <div class="track-meta">
-            <a href="song.html" class="track-name" style="text-decoration: none; color: inherit"
-              >Aurora</a
-            >
-            <span class="track-author">Sigur Rós</span>
-          </div>
-        </div>
-        <span class="track-author-col">Sigur Rós</span>
-        <span class="listens">7 119</span>
-        <span class="duration">6:51</span>
-      </div>
+      <SongRow v-for="(song, index) in songs" :song="song" :index="index" :key="index" :playlist="playlist"/>
     </div>
   </section>
 </template>

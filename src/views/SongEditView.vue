@@ -24,7 +24,7 @@ const loadTrack = async () => {
   if (res.ok){
     form.value.song = res.songInfo
     form.value.song.originalIsAvailable = res.songInfo.isAvailable
-    if (payload.userID !==form.value.song?.userInfo?.id){
+    if (payload.value?.userID !==form.value.song?.userInfo?.id){
       router.push({ name: "forbidden"})
     }
 

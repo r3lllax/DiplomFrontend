@@ -30,6 +30,7 @@ const { state: playerState, toggleVisibility } = usePlayer();
         <RouterLink :to="{name:'playlists'}" class="header-menu_link">Плейлисты</RouterLink>
         <RouterLink :to="{name:'favorites'}" class="header-menu_link">Любимое</RouterLink>
         <RouterLink :to="{name:'statistics'}" class="header-menu_link">Статистика</RouterLink>
+        <RouterLink v-if="getToken()?.length!==0" :to="{name:'profile'}" class="header-menu_link">Профиль</RouterLink>
         <RouterLink v-if="getToken()?.length===0" :to="{name:'login'}" class="header-menu_link active">Вход</RouterLink>
         <a v-else @click.prevent="()=>{logout()}" style="cursor: pointer" class="header-menu_link active">Выход</a>
       </nav>

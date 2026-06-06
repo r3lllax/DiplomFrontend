@@ -27,7 +27,7 @@ const LoadGeneralStats = async () => {
 }
 
 const LoadSongsStats = async (val) => {
-  const res = await apiFetch("GET",`/users/listen-statistics?count=30&${listenTimeSort.value?'?countSort=true':''}`)
+  const res = await apiFetch("GET",`/users/listen-statistics?count=30${listenTimeSort.value?'&countSort=true':''}`)
 
   if(res.ok){
     userStats.value.songs = res.statistics
@@ -100,7 +100,7 @@ onMounted(async () => {
   <path d="M7 10l5 5 5-5z"/>
 </svg></span>
       </div>
-      <SongRow v-for="(song,index) in userStats.songs" :key="index" :song="song" :index="index"/>
+      <SongRow v-for="(song,index) in userStats.songs" :key="index" :song="song" :index="index" />
     </div>
   </section>
 

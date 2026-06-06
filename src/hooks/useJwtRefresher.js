@@ -12,7 +12,6 @@ export default function useJwtRefresher(token, setToken) {
   const MAX_RETRIES = 2;
   let retryCount = 0;
 
-  // Валидация и декодирование токена
   const validateToken = () => {
     if (!token.value) {
       payload.value = null;
@@ -30,7 +29,6 @@ export default function useJwtRefresher(token, setToken) {
     return true;
   };
 
-  // Сколько секунд осталось до порога обновления (exp - REFRESH_THRESHOLD)
   const getSecondsUntilRefresh = () => {
     if (!payload.value?.exp) return 0;
     const now = Math.floor(Date.now() / 1000);
@@ -38,24 +36,20 @@ export default function useJwtRefresher(token, setToken) {
     return Math.max(0, refreshAt - now);
   };
 
-  // Запланировать следующее обновление (однократный таймер)
   const scheduleRefresh = () => {
     if (refreshTimer) clearTimeout(refreshTimer);
     if (!isValid.value) return;
 
     const seconds = getSecondsUntilRefresh();
     if (seconds <= 0) {
-      // Уже пора обновлять, делаем это немедленно
       refreshToken();
     } else {
-      // Ждём до наступления момента обновления
       refreshTimer = setTimeout(() => {
         refreshToken();
       }, seconds * 1000);
     }
   };
 
-  // Обновление токена с retry-логикой
   const refreshToken = async () => {
     if (isRefreshing) return; // уже идёт запрос
     isRefreshing = true;
@@ -64,8 +58,7 @@ export default function useJwtRefresher(token, setToken) {
       const response = await apiFetch('GET', '/refresh');
       if (response?.code === 200 && response.accessToken) {
         setToken(response.accessToken);
-        retryCount = 0; // сброс счётчика при успехе
-        // Таймер перезапустится автоматически из watch на token
+        retryCount = 0;
       } else {
         throw new Error('Invalid refresh response');
       }
@@ -73,21 +66,18 @@ export default function useJwtRefresher(token, setToken) {
       console.error('Refresh failed:', error);
       if (retryCount < MAX_RETRIES) {
         retryCount++;
-        // Повторная попытка через экспоненциальную задержку
         setTimeout(() => {
           refreshToken();
         }, 1000 * Math.pow(2, retryCount));
       } else {
-        // Исчерпали попытки – токен больше не обновить
         isValid.value = false;
-        setToken(null); // логаут
+        setToken(null);
       }
     } finally {
       isRefreshing = false;
     }
   };
 
-  // Остановка таймера и очистка
   const stopRefresher = () => {
     if (refreshTimer) {
       clearTimeout(refreshTimer);
@@ -95,7 +85,6 @@ export default function useJwtRefresher(token, setToken) {
     }
   };
 
-  // Следим за изменением токена
   watch(
     token,
     (newToken) => {
@@ -114,7 +103,6 @@ export default function useJwtRefresher(token, setToken) {
     { immediate: true }
   );
 
-  // Если валидность упала (например, при ошибках) – останавливаем всё
   watch(isValid, (valid) => {
     if (!valid) stopRefresher();
   });
@@ -124,7 +112,7 @@ export default function useJwtRefresher(token, setToken) {
   });
 
   return {
-    payload,     // декодированный токен (полезно для отображения user info)
-    isValid,     // флаг, что токен ещё жив и не требует обновления
+    payload,
+    isValid,
   };
 }
