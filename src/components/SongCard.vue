@@ -4,6 +4,7 @@ import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { ref } from 'vue'
+import AddToPlaylistModal from '@/components/AddToPlaylistModal.vue'
 const props = defineProps({
   song:{
     type: Object,
@@ -46,6 +47,16 @@ async function toggleLike() {
   isLoading.value = false;
 }
 
+const showPlaylistModal = ref(false);
+
+const openPlaylistModal = () => {
+  showPlaylistModal.value = true;
+};
+
+const onAddedToPlaylist = ({ playlist, trackId }) => {
+  console.log(`Трек ${trackId} добавлен в плейлист ${playlist.name}`);
+};
+
 </script>
 
 <template>
@@ -63,6 +74,11 @@ async function toggleLike() {
           <path d="M8 5v14l11-7z" />
         </svg>
     </span>
+      <span class="play-overlay" style="cursor: pointer;top: 6px; left: 50px;" @click.prevent="openPlaylistModal">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+    </span>
       <span class="play-overlay" style="cursor: pointer;  top: 6px; left: 6px;" @click.prevent="toggleLike" >
         <svg class="ico" viewBox="0 0 24 24" :fill="song.is_liked?'#B14545FF':'currentColor'">
           <path
@@ -70,6 +86,11 @@ async function toggleLike() {
           />
         </svg>
     </span>
+      <AddToPlaylistModal
+        v-model="showPlaylistModal"
+        :track-id="song.id"
+        @added="onAddedToPlaylist"
+      />
     </RouterLink>
 </template>
 

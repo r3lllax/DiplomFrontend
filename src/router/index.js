@@ -72,7 +72,7 @@ const router = createRouter({
     {
       name: 'playlistEdit',
       path: '/playlists/:id/edit',
-      component: () => import('@/views/PlaylistFormView.vue'),
+      component: () => import('@/views/PlaylistEditView.vue'),
       meta: {
         auth: {
           onlyAuthorized: true,
@@ -83,7 +83,7 @@ const router = createRouter({
     {
       name: 'playlistCreate',
       path: '/playlists/new',
-      component: () => import('@/views/PlaylistFormView.vue'),
+      component: () => import('@/views/PlaylistCreateView.vue'),
       meta: {
         auth: {
           onlyAuthorized: true,

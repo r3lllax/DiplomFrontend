@@ -2,9 +2,12 @@
 
 import config from '@/config.json'
 import { convertDateTimeToLocal, secondsToHms } from '@/helpers/times.js'
-import { inject } from 'vue'
+import { inject, ref } from 'vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const payload = inject('payload')
 const {state } = usePlayer()
 const props = defineProps({
@@ -27,8 +30,18 @@ const props = defineProps({
   linkFlag:{
     type: Boolean,
     default: true
+  },
+  afterDelete:{
+    type: Function,
+    default: ()=>{}
   }
 })
+const deleteFromPlaylist = async ()=>{
+  const res = await apiFetch("DELETE",`/playlists/${props.playlist.id}/songs/${props.song.id}`)
+  if (res===null || res?.ok){
+    await props.afterDelete()
+  }
+}
 
 </script>
 
@@ -63,11 +76,18 @@ const props = defineProps({
     <span v-if="withTimeStamp" class="duration">{{convertDateTimeToLocal(song.last_listen_time)}}</span>
     <span v-if="song.listen_time" class="duration">{{secondsToHms(song.listen_time,true)}}</span>
     <span v-else-if="song.duration" class="duration">{{secondsToHms(song.duration,true)}}</span>
-    <button v-if="playlist?.id && payload.userID===playlist.userInfo.id" type="button" class="button-secondary">
-      <svg class="ico" viewBox="0 0 24 24" :fill="playlist.id?'#B14545FF':'currentColor'">
-        <path
-          d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"
-        />
+    <button v-if="playlist?.id && payload.userID===playlist.userInfo.id" type="button" class="button-secondary" @click.prevent="deleteFromPlaylist">
+      <svg
+        class="ico"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
       </svg>
     </button>
   </div>

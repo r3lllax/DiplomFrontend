@@ -5,6 +5,7 @@ import apiFetch from '@/helpers/apiFetch.js'
 import SongCard from '@/components/SongCard.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import SongRow from '@/components/SongRow.vue'
+import PlaylistCard from '@/components/PlaylistCard.vue'
 const payload = inject('payload')
 
 const songs = ref()
@@ -21,7 +22,17 @@ const loadSongs = async (from=0,count=20) => {
   }
   isLoading.value = false
 }
+const loadPlaylists= async (from=0,count=5) => {
+  playlists.value = null
+  isLoading.value = true
+  const res = await apiFetch("GET",`/playlists?start=${from}&count=${count}`)
+  if (res.ok) {
+    playlists.value = res.playlists
+  }
+  isLoading.value = false
+}
 
+const playlists = ref([])
 
 const recentlyTracks = ref([])
 const loadRecentlyTracks = async () => {
@@ -50,6 +61,7 @@ watch(songs,(newSongs,oldSongs)=>{
 
 onMounted(async ()=> {
   await loadSongs();
+  await loadPlaylists();
   await loadRecentlyTracks();
 })
 
@@ -176,54 +188,7 @@ onMounted(async ()=> {
       <RouterLink :to="{name:'playlists'}" class="link-more">Все плейлисты →</RouterLink>
     </div>
     <div class="card-grid">
-      <a href="playlist.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/seed/sigmas/400" alt="" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Плейлист для сигм))</span>
-        <span class="card-sub">14 треков</span>
-      </a>
-      <a href="playlist.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/seed/chill/400" alt="" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Lo-fi Evening</span>
-        <span class="card-sub">23 трека</span>
-      </a>
-      <a href="playlist.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/seed/workout/400" alt="" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Workout Heavy</span>
-        <span class="card-sub">18 треков</span>
-      </a>
-      <a href="playlist.html" class="card">
-        <span class="cover">
-          <img src="https://picsum.photos/seed/road/400" alt="" />
-          <span class="play-overlay">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </span>
-        <span class="card-title">Road Trip</span>
-        <span class="card-sub">31 трек</span>
-      </a>
+      <PlaylistCard v-for="(playlist,index) in playlists" :playlist="playlist" :key="index" />
     </div>
   </section>
 
