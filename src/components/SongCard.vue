@@ -30,7 +30,7 @@ async function toggleLike() {
     res = await apiFetch("POST",`/songs/${props.song.id}/unlike`)
     if (res.ok ){
       props.song.is_liked = false;
-      if (state.currentTrack.id === props.song.value.id){
+      if (state.currentTrack?.id === props.song?.id){
         state.currentTrack.is_liked = false;
       }
     }
@@ -38,7 +38,7 @@ async function toggleLike() {
     res = await apiFetch("POST",`/songs/${props.song.id}/like`)
     if (res.ok){
       props.song.is_liked = true;
-      if (state.currentTrack.id === props.song?.id){
+      if (state.currentTrack?.id === props.song?.id){
         state.currentTrack.is_liked = true;
       }
     }

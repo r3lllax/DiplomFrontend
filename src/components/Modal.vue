@@ -1,4 +1,3 @@
-<!-- components/Modal.vue -->
 <template>
   <Teleport to="body">
     <Transition name="fade" @after-leave="emit('afterClose')">
@@ -37,7 +36,9 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue', 'afterClose']);
-
+defineOptions({
+  inheritAttrs: false
+});
 const close = () => {
   emit('update:modelValue', false);
 };

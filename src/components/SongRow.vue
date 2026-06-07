@@ -34,6 +34,10 @@ const props = defineProps({
   afterDelete:{
     type: Function,
     default: ()=>{}
+  },
+  play:{
+    type: Function,
+    default:null
   }
 })
 const deleteFromPlaylist = async ()=>{
@@ -50,7 +54,12 @@ const deleteFromPlaylist = async ()=>{
     <span v-if="state.currentTrack?.id === song?.id" class="num">
       <PlayingWaves :count="3" high="-7px" gap="3px" color="black" />
     </span>
+
+    <svg v-else-if="play!==null" class="ico" viewBox="0 0 24 24" fill="currentColor" @click.prevent="play(song,index)">
+      <path d="M8 5v14l11-7z" />
+    </svg>
     <span v-else class="num">{{index+1}}</span>
+
     <div class="track-info">
       <img v-if="song.volume_path" :src="song.volume_path
       ? config.storageHost + song.volume_path
@@ -90,6 +99,7 @@ const deleteFromPlaylist = async ()=>{
         <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
       </svg>
     </button>
+    <slot></slot>
   </div>
 </template>
 

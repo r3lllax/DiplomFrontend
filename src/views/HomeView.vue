@@ -203,6 +203,7 @@ onMounted(async ()=> {
         <span>Название</span>
         <span class="col-listens">Прослушиваний</span>
         <span class="duration">Последнее прослушивание</span>
+        <span class="duration">Наслушано</span>
       </div>
       <SongRow v-for="(song,index) in recentlyTracks" :song="song" :index="index" :key="index" :withTimeStamp="true" />
     </div>

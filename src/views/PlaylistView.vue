@@ -92,6 +92,7 @@ function isTriggerVisible() {
 function play(track, index) {
   playTrack(track, index, songs.value);
 }
+
 const playFromZero = () =>{
   const song = songs.value[0]
   play(song,0)
@@ -208,7 +209,12 @@ onMounted(()=>{
         <span class="col-listens">Прослушиваний</span>
         <span class="duration">Время</span>
       </div>
-      <SongRow v-for="(song, index) in songs" :song="song" :index="index" :key="index" :playlist="playlist" :afterDelete="afterDelete"/>
+      <SongRow v-for="(song, index) in songs" :song="song" :index="index" :key="index" :playlist="playlist" :afterDelete="afterDelete" :play="play"/>
+      <div ref="triggerRef" class="scroll-trigger">
+        <div v-if="options.isLoading" class="loader">
+          <span>Загрузка...</span>
+        </div>
+      </div>
     </div>
   </section>
 </template>

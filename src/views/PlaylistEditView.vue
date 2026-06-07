@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
-import { onMounted, ref } from 'vue'
+import { inject, onMounted, ref } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
@@ -8,6 +8,7 @@ import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import config from '@/config.json'
 const route = useRoute()
 const router = useRouter()
+const payload = inject('payload')
 const form = ref({
   playlist:{
     title:'',
@@ -25,11 +26,17 @@ const loadPlaylistInfo = async () => {
   if (res.ok){
     form.value.playlist = res.playlist_info
     form.value.originalPrivate = form.value.playlist.is_private
-  } else if (res.code===403){
-    await router.push({ name: "forbidden"})
-  } else if (res.code===404){
+    return
+  }
+  if (res.code===404){
     await router.push({ name: "notfound"})
   }
+  else if (form.value.playlist.userInfo.id !==payload.userID ){
+
+    await router.push({ name: "forbidden"})
+  }
+
+
 }
 const edit = async () => {
 

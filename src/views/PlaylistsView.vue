@@ -3,6 +3,7 @@ import { inject, nextTick, onMounted, ref } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
 import PlaylistCard from '@/components/PlaylistCard.vue'
+import { usePlayer } from '@/hooks/usePlayer.js'
 
 const payload = inject('payload')
 const playlists = ref([])
@@ -120,6 +121,8 @@ function isTriggerVisibleAll() {
   const windowHeight = window.innerHeight
   return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
 }
+
+
 
 onMounted(()=>{
   loadMorePlaylists()

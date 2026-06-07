@@ -542,7 +542,7 @@ input[type='file'] {
 .track-list-head,
 .track-row {
   display: grid;
-  grid-template-columns: 32px 1fr 60px;
+  grid-template-columns: 36px 3fr 2fr 1fr 10px;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -1101,6 +1101,12 @@ footer {
     display: flex;
   }
 
+}
+@media (min-width: 1200px) {
+  .player{
+    left: 20%;
+    right: 20%;
+  }
 }
 
 /* ===== 404 PAGE SPECIAL ===== */

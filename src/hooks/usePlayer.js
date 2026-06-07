@@ -136,7 +136,12 @@ function next() {
   let nextIndex = state.currentIndex + 1;
   if (nextIndex >= state.playlist.length) {
     if (state.repeatMode === 'all') nextIndex = 0;
-    else return;
+    else {
+      pause()
+      state.isPlaying = !state.isPlaying;
+
+      return
+    }
   }
   state.currentIndex = nextIndex;
   loadTrack(state.playlist[nextIndex], nextIndex, state.playlist);

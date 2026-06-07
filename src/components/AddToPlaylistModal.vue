@@ -37,7 +37,7 @@ import apiFetch from '@/helpers/apiFetch.js';
 const props = defineProps({
   trackId: {
     type: Number,
-    required: true,
+    required: false,
   },
   modelValue: Boolean,   // v-model видимости
 });

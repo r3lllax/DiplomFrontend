@@ -7,6 +7,7 @@ import { secondsToHms, secondsToMS } from '../helpers/times.js'
 import { numToWord } from '../helpers/numbers.js'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
+import AddToPlaylistModal from '@/components/AddToPlaylistModal.vue'
 
 const route = useRoute()
 const song = ref()
@@ -60,6 +61,14 @@ async function toggleLike() {
   isLoading.value = false;
 }
 
+const showPlaylistModal = ref(false);
+
+const openPlaylistModal = () => {
+  showPlaylistModal.value = true;
+};
+const onAddedToPlaylist = () => {
+
+}
 onMounted(()=>{
   loadTrack()
 })
@@ -102,7 +111,7 @@ onMounted(()=>{
             />
           </svg>
         </button>
-        <button type="button" class="button-secondary">
+        <button type="button" class="button-secondary" @click.prevent="openPlaylistModal">
           <svg
             class="ico"
             viewBox="0 0 24 24"
@@ -134,7 +143,11 @@ onMounted(()=>{
       </div>
     </div>
   </section>
-
+  <AddToPlaylistModal
+    v-model="showPlaylistModal"
+    :track-id="song?.id"
+    @added="onAddedToPlaylist"
+  />
 <!--  <section class="section">-->
 <!--    <div class="section-header">-->
 <!--      <h2>Похожие треки</h2>-->
