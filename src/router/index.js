@@ -215,7 +215,20 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, from) => {
+const isAuthenticated = () => !!localStorage.getItem('token')
 
+
+router.beforeEach((to, from) => {
+  const { onlyAuthorized, onlyGuest } = to.meta.auth || {}
+  const loggedIn = isAuthenticated()
+
+  if (onlyAuthorized && !loggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (onlyGuest && loggedIn) {
+    return { name: 'home' }
+  }
+
+  return true
 })
 export default router

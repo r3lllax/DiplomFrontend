@@ -1,5 +1,4 @@
 <script setup>
-
 import config from '@/config.json'
 import { convertDateTimeToLocal, secondsToHms } from '@/helpers/times.js'
 import { inject, ref } from 'vue'
@@ -9,44 +8,43 @@ import apiFetch from '@/helpers/apiFetch.js'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 const payload = inject('payload')
-const {state } = usePlayer()
+const { state } = usePlayer()
 const props = defineProps({
-  song:{
+  song: {
     type: Object,
-    required: true
+    required: true,
   },
-  index:{
+  index: {
     type: Number,
-    required: true
+    required: true,
   },
-  withTimeStamp:{
+  withTimeStamp: {
     type: Boolean,
-    default: false
+    default: false,
   },
-  playlist:{
+  playlist: {
     type: Object,
-    required: false
+    required: false,
   },
-  linkFlag:{
+  linkFlag: {
     type: Boolean,
-    default: true
+    default: true,
   },
-  afterDelete:{
+  afterDelete: {
     type: Function,
-    default: ()=>{}
+    default: () => {},
   },
-  play:{
+  play: {
     type: Function,
-    default:null
-  }
+    default: null,
+  },
 })
-const deleteFromPlaylist = async ()=>{
-  const res = await apiFetch("DELETE",`/playlists/${props.playlist.id}/songs/${props.song.id}`)
-  if (res===null || res?.ok){
+const deleteFromPlaylist = async () => {
+  const res = await apiFetch('DELETE', `/playlists/${props.playlist.id}/songs/${props.song.id}`)
+  if (res === null || res?.ok) {
     await props.afterDelete()
   }
 }
-
 </script>
 
 <template>
@@ -55,37 +53,58 @@ const deleteFromPlaylist = async ()=>{
       <PlayingWaves :count="3" high="-7px" gap="3px" color="black" />
     </span>
 
-    <svg v-else-if="play!==null" class="ico" viewBox="0 0 24 24" fill="currentColor" @click.prevent="play(song,index)">
+    <svg
+      v-else-if="play !== null"
+      class="ico"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      @click.prevent="play(song, index)"
+    >
       <path d="M8 5v14l11-7z" />
     </svg>
-    <span v-else class="num">{{index+1}}</span>
+    <span v-else class="num">{{ index + 1 }}</span>
 
     <div class="track-info">
-      <img v-if="song.volume_path" :src="song.volume_path
-      ? config.storageHost + song.volume_path
-      : song.userInfo?.photo_file
-          ? config.storageHost + song.userInfo?.photo_file
-          : config.storageHost+'/photos/no_pfp.jpg'"
+      <img
+        v-if="song.volume_path"
+        :src="
+          song.volume_path
+            ? config.storageHost + song.volume_path
+            : song.userInfo?.photo_file
+              ? config.storageHost + song.userInfo?.photo_file
+              : config.storageHost + '/photos/no_pfp.jpg'
+        "
       />
-      <img v-else :src="song.volumePath
-      ? config.storageHost + song.volumePath
-      : song.userInfo?.photo_file
-          ? config.storageHost + song.userInfo?.photo_file
-          : config.storageHost+'/photos/no_pfp.jpg'"
+      <img
+        v-else
+        :src="
+          song.volumePath
+            ? config.storageHost + song.volumePath
+            : song.userInfo?.photo_file
+              ? config.storageHost + song.userInfo?.photo_file
+              : config.storageHost + '/photos/no_pfp.jpg'
+        "
       />
       <div class="track-meta">
         <span v-if="linkFlag" class="track-name">
-          <RouterLink :to="{name:'song',params:{id:song.id}}">{{song.name}}</RouterLink>
+          <RouterLink :to="{ name: 'song', params: { id: song.id } }">{{ song.name }}</RouterLink>
         </span>
-        <span v-else class="track-name">{{song.name}}</span>
+        <span v-else class="track-name">{{ song.name }}</span>
         <span class="track-author">{{ song.author }}</span>
       </div>
     </div>
-    <span class="listens">{{song.listens}}</span>
-    <span v-if="withTimeStamp" class="duration">{{convertDateTimeToLocal(song.last_listen_time)}}</span>
-    <span v-if="song.listen_time" class="duration">{{secondsToHms(song.listen_time,true)}}</span>
-    <span v-else-if="song.duration" class="duration">{{secondsToHms(song.duration,true)}}</span>
-    <button v-if="playlist?.id && payload.userID===playlist.userInfo.id" type="button" class="button-secondary" @click.prevent="deleteFromPlaylist">
+    <span class="listens">{{ song.listens }}</span>
+    <span v-if="withTimeStamp" class="duration">{{
+      convertDateTimeToLocal(song.last_listen_time)
+    }}</span>
+    <span v-if="song.listen_time" class="duration">{{ secondsToHms(song.listen_time, true) }}</span>
+    <span v-else-if="song.duration" class="duration">{{ secondsToHms(song.duration, true) }}</span>
+    <button
+      v-if="playlist?.id && payload.userID === playlist.userInfo.id"
+      type="button"
+      class="button-secondary"
+      @click.prevent="deleteFromPlaylist"
+    >
       <svg
         class="ico"
         viewBox="0 0 24 24"
@@ -103,6 +122,4 @@ const deleteFromPlaylist = async ()=>{
   </div>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

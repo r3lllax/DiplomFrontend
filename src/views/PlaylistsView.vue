@@ -8,24 +8,24 @@ import { usePlayer } from '@/hooks/usePlayer.js'
 const payload = inject('payload')
 const playlists = ref([])
 const options = ref({
-  totalRows:0,
-  isLoading:false,
-  canLoadMore:true,
-  pagination:{
-    currentPage:1,
-    from:0,
-    count:30
-  }
+  totalRows: 0,
+  isLoading: false,
+  canLoadMore: true,
+  pagination: {
+    currentPage: 1,
+    from: 0,
+    count: 30,
+  },
 })
 const optionsAll = ref({
-  totalRows:0,
-  isLoading:false,
-  canLoadMore:true,
-  pagination:{
-    currentPage:1,
-    from:0,
-    count:30
-  }
+  totalRows: 0,
+  isLoading: false,
+  canLoadMore: true,
+  pagination: {
+    currentPage: 1,
+    from: 0,
+    count: 30,
+  },
 })
 const playlistsAll = ref([])
 
@@ -36,21 +36,29 @@ const loadMorePlaylists = async () => {
   const { from, count } = options.value.pagination
 
   try {
-    const res = await apiFetch("GET",`/users/${payload.value.userID}/playlists?start=${from}&count=${count}`)
+    const res = await apiFetch(
+      'GET',
+      `/users/${payload.value.userID}/playlists?start=${from}&count=${count}`,
+    )
 
     if (res.playlists?.length) {
       playlists.value.push(...res.playlists)
       options.value.totalRows = res.totalRows
       options.value.pagination.from += count
-      options.value.pagination.currentPage ++
+      options.value.pagination.currentPage++
 
       if (res.playlists?.length < count) {
         options.value.canLoadMore = false
         finish()
       } else {
         await nextTick()
-        if (triggerRef.value && isTriggerVisible() && options.value.canLoadMore && !options.value.isLoading) {
-          loadMorePlaylists() // рекурсивно грузим следующую страницу
+        if (
+          triggerRef.value &&
+          isTriggerVisible() &&
+          options.value.canLoadMore &&
+          !options.value.isLoading
+        ) {
+          loadMorePlaylists()
         }
       }
     } else {
@@ -72,21 +80,26 @@ const loadMoreAllPlaylists = async () => {
   const { from, count } = optionsAll.value.pagination
 
   try {
-    const res = await apiFetch("GET",`/playlists?start=${from}&count=${count}`)
+    const res = await apiFetch('GET', `/playlists?start=${from}&count=${count}`)
 
     if (res.playlists?.length) {
       playlistsAll.value.push(...res.playlists)
       optionsAll.value.totalRows = res.totalRows
       optionsAll.value.pagination.from += count
-      optionsAll.value.pagination.currentPage ++
+      optionsAll.value.pagination.currentPage++
 
       if (res.playlistsAll?.length < count) {
         optionsAll.value.canLoadMore = false
         finishAll()
       } else {
         await nextTick()
-        if (triggerRefAll?.value && isTriggerVisibleAll() && optionsAll.value.canLoadMore && !optionsAll.value.isLoading) {
-          loadMoreAllPlaylists() // рекурсивно грузим следующую страницу
+        if (
+          triggerRefAll?.value &&
+          isTriggerVisibleAll() &&
+          optionsAll.value.canLoadMore &&
+          !optionsAll.value.isLoading
+        ) {
+          loadMoreAllPlaylists()
         }
       }
     } else {
@@ -104,27 +117,25 @@ const loadMoreAllPlaylists = async () => {
 const { triggerRef, finish } = useInfiniteScroll(loadMorePlaylists, {
   rootMargin: '0px 0px 0px 0px',
 })
-const { triggerRef:triggerRefAll, finish:finishAll } = useInfiniteScroll(loadMoreAllPlaylists, {
+const { triggerRef: triggerRefAll, finish: finishAll } = useInfiniteScroll(loadMoreAllPlaylists, {
   rootMargin: '0px 0px 0px 0px',
 })
 function isTriggerVisible() {
   if (!triggerRef.value) return false
   const rect = triggerRef.value.getBoundingClientRect()
-  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const buffer = 300
   const windowHeight = window.innerHeight
   return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
 }
 function isTriggerVisibleAll() {
   if (!triggerRefAll.value) return false
   const rect = triggerRefAll.value.getBoundingClientRect()
-  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const buffer = 300
   const windowHeight = window.innerHeight
   return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
 }
 
-
-
-onMounted(()=>{
+onMounted(() => {
   loadMorePlaylists()
   loadMoreAllPlaylists()
 })
@@ -134,7 +145,7 @@ onMounted(()=>{
   <section class="section">
     <div class="section-header">
       <h2>Избранные плейлисты</h2>
-      <RouterLink :to="{name:'playlistCreate'}" href="playlist-edit.html" class="button">
+      <RouterLink :to="{ name: 'playlistCreate' }" href="playlist-edit.html" class="button">
         <svg
           class="ico"
           viewBox="0 0 24 24"
@@ -150,7 +161,7 @@ onMounted(()=>{
       </RouterLink>
     </div>
     <div class="card-grid">
-      <PlaylistCard v-for="(playlist,index) in playlists" :playlist="playlist" :key="index" />
+      <PlaylistCard v-for="(playlist, index) in playlists" :playlist="playlist" :key="index" />
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
           <span>Загрузка...</span>
@@ -164,7 +175,7 @@ onMounted(()=>{
       <h2>Все плейлисты</h2>
     </div>
     <div class="card-grid">
-      <PlaylistCard v-for="(playlist,index) in playlistsAll" :playlist="playlist" :key="index" />
+      <PlaylistCard v-for="(playlist, index) in playlistsAll" :playlist="playlist" :key="index" />
       <div ref="triggerRefAll" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
           <span>Загрузка...</span>

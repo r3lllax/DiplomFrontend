@@ -1,5 +1,4 @@
 <script setup>
-
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import SongCard from '@/components/SongCard.vue'
@@ -10,22 +9,21 @@ const payload = inject('payload')
 
 const songs = ref()
 const isLoading = ref(false)
-const { playTrack } = usePlayer();
-const {state} = usePlayer()
-const loadSongs = async (from=0,count=20) => {
-
+const { playTrack } = usePlayer()
+const { state } = usePlayer()
+const loadSongs = async (from = 0, count = 20) => {
   songs.value = null
   isLoading.value = true
-  const res = await apiFetch("GET",`/songs/?start=${from}&count=${count}&sorted=true`)
+  const res = await apiFetch('GET', `/songs/?start=${from}&count=${count}&sorted=true`)
   if (res.ok) {
     songs.value = res.data
   }
   isLoading.value = false
 }
-const loadPlaylists= async (from=0,count=5) => {
+const loadPlaylists = async (from = 0, count = 5) => {
   playlists.value = null
   isLoading.value = true
-  const res = await apiFetch("GET",`/playlists?start=${from}&count=${count}`)
+  const res = await apiFetch('GET', `/playlists?start=${from}&count=${count}`)
   if (res.ok) {
     playlists.value = res.playlists
   }
@@ -36,43 +34,42 @@ const playlists = ref([])
 
 const recentlyTracks = ref([])
 const loadRecentlyTracks = async () => {
-
   recentlyTracks.value = null
   isLoading.value = true
-  const res = await apiFetch("GET",`/users/listen-statistics/recently`)
+  const res = await apiFetch('GET', `/users/listen-statistics/recently`)
   if (res.ok) {
     recentlyTracks.value = res.statistics
   }
   isLoading.value = false
 }
 
-const mostPopular5Songs = computed(()=>{
-  return songs.value?songs.value.slice(0,5):songs.value
+const mostPopular5Songs = computed(() => {
+  return songs.value ? songs.value.slice(0, 5) : songs.value
 })
 
 function play(track, index) {
-  playTrack(track, index, songs.value);
+  playTrack(track, index, songs.value)
 }
-watch(songs,(newSongs,oldSongs)=>{
-  if(newSongs && !state.isPlaying){
-    state.playlist=newSongs;
+watch(songs, (newSongs, oldSongs) => {
+  if (newSongs && !state.isPlaying) {
+    state.playlist = newSongs
   }
 })
 
-onMounted(async ()=> {
-  await loadSongs();
-  await loadPlaylists();
-  await loadRecentlyTracks();
+onMounted(async () => {
+  await loadSongs()
+  await loadPlaylists()
+  await loadRecentlyTracks()
 })
-
 </script>
 
 <template>
   <section class="home-hero">
-    <h1 class="Greeting">Добро пожаловать в <span>Contrast</span>
-      <template v-if="payload.userName">
+    <h1 class="Greeting">
+      Добро пожаловать в <span>Contrast</span>
+      <template v-if="payload?.userName">
         <span>, </span>
-        <span>{{payload.userName}}</span>
+        <span>{{ payload.userName }}</span>
       </template>
     </h1>
     <p>
@@ -80,13 +77,13 @@ onMounted(async ()=> {
       другими.
     </p>
     <div class="hero-actions">
-      <RouterLink :to="{name:'songs'}" class="button">
+      <RouterLink :to="{ name: 'songs' }" class="button">
         <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M8 5v14l11-7z" />
         </svg>
         Слушать
       </RouterLink>
-      <RouterLink :to="{name:'songCreate'}" class="button-secondary">
+      <RouterLink :to="{ name: 'songCreate' }" class="button-secondary">
         <svg
           class="ico"
           viewBox="0 0 24 24"
@@ -105,7 +102,7 @@ onMounted(async ()=> {
   </section>
 
   <section class="quick-links">
-    <RouterLink :to="{name:'favorites'}" class="quick-link">
+    <RouterLink :to="{ name: 'favorites' }" class="quick-link">
       <span class="ico-wrap">
         <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path
@@ -115,7 +112,7 @@ onMounted(async ()=> {
       </span>
       Любимое
     </RouterLink>
-    <RouterLink :to="{name:'playlists'}" class="quick-link">
+    <RouterLink :to="{ name: 'playlists' }" class="quick-link">
       <span class="ico-wrap">
         <svg
           class="ico"
@@ -133,7 +130,7 @@ onMounted(async ()=> {
       </span>
       Плейлисты
     </RouterLink>
-    <RouterLink :to="{name:'myTracks'}" class="quick-link">
+    <RouterLink :to="{ name: 'myTracks' }" class="quick-link">
       <span class="ico-wrap">
         <svg
           class="ico"
@@ -152,7 +149,7 @@ onMounted(async ()=> {
       </span>
       Мои треки
     </RouterLink>
-    <RouterLink :to="{name:'statistics'}" class="quick-link">
+    <RouterLink :to="{ name: 'statistics' }" class="quick-link">
       <span class="ico-wrap">
         <svg
           class="ico"
@@ -174,28 +171,27 @@ onMounted(async ()=> {
   <section class="section">
     <div class="section-header">
       <h2>Популярные треки</h2>
-      <RouterLink :to="{name:'songs'}" class="link-more">Все треки →</RouterLink>
+      <RouterLink :to="{ name: 'songs' }" class="link-more">Все треки →</RouterLink>
     </div>
     <div class="card-grid">
-
-      <SongCard v-for="(song,index) in mostPopular5Songs" :play="play" :song="song" :idx="index" />
+      <SongCard v-for="(song, index) in mostPopular5Songs" :play="play" :song="song" :idx="index" />
     </div>
   </section>
 
   <section class="section">
     <div class="section-header">
       <h2>Подборки плейлистов</h2>
-      <RouterLink :to="{name:'playlists'}" class="link-more">Все плейлисты →</RouterLink>
+      <RouterLink :to="{ name: 'playlists' }" class="link-more">Все плейлисты →</RouterLink>
     </div>
     <div class="card-grid">
-      <PlaylistCard v-for="(playlist,index) in playlists" :playlist="playlist" :key="index" />
+      <PlaylistCard v-for="(playlist, index) in playlists" :playlist="playlist" :key="index" />
     </div>
   </section>
 
   <section class="section">
     <div class="section-header">
       <h2>Недавно прослушанные</h2>
-      <RouterLink :to="{name:'statistics'}" class="link-more">Статистика →</RouterLink>
+      <RouterLink :to="{ name: 'statistics' }" class="link-more">Статистика →</RouterLink>
     </div>
     <div class="track-list">
       <div class="track-list-head">
@@ -205,7 +201,13 @@ onMounted(async ()=> {
         <span class="duration">Последнее прослушивание</span>
         <span class="duration">Наслушано</span>
       </div>
-      <SongRow v-for="(song,index) in recentlyTracks" :song="song" :index="index" :key="index" :withTimeStamp="true" />
+      <SongRow
+        v-for="(song, index) in recentlyTracks"
+        :song="song"
+        :index="index"
+        :key="index"
+        :withTimeStamp="true"
+      />
     </div>
   </section>
 </template>

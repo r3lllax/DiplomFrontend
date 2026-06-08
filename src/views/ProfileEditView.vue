@@ -1,7 +1,89 @@
-<script setup></script>
+<script setup>
+
+import { onMounted, ref,inject } from 'vue'
+import apiFetch from '@/helpers/apiFetch.js'
+import config from '@/config.json'
+import BaseInput from '@/components/BaseInput.vue'
+import BaseFileUpload from '@/components/BaseFileUpload.vue'
+import BaseCheckbox from '@/components/BaseCheckbox.vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const payload = inject('payload')
+const form = ref({
+  user:{
+    name:'',
+    email:'',
+    photo:null,
+    is_private:false
+  },
+  deletePhoto:false,
+  originalUser:null,
+  errors:{},
+  isLoading:false
+})
+
+const loadUserInfo = async ()=>{
+  form.value.isLoading = true
+  const res = await apiFetch("GET",`/users/${payload.value.userID}`)
+  form.value.isLoading = false
+  if (res.ok) {
+    form.value.user = res
+    form.value.originalUser = JSON.parse(JSON.stringify(res))
+  }
+}
+
+
+const edit = async () => {
+  if (form.value.isLoading) return
+  form.value.errors = {}
+
+  form.value.isLoading = true
+  const formData = new FormData()
+  if (form.value.originalUser.name !== form.value.user.name) {
+    formData.append('name', form.value.user.name)
+  }
+  if (form.value.originalUser.email !== form.value.user.email)
+  {
+    formData.append('email', form.value.user.email)
+  }
+  if (form.value.user.photo) {
+    formData.append('photo', form.value.user.photo)
+  }
+  if (form.value.deletePhoto) {
+    formData.append('deletePhoto', form.value.deletePhoto)
+  }
+
+  const res = await apiFetch("PATCH",`/users/${payload.value.userID}`,formData)
+
+  if (res?.errors){
+    form.value.errors = res.errors
+    return
+  }
+
+  if (form.value.originalUser.is_private !==  form.value.user.is_private) {
+    const res = await apiFetch("PATCH",`/users/set-private?status=${form.value.user.is_private}`)
+  }
+  await router.push({name: 'profile'})
+}
+
+
+const logoutAll = async ()=>{
+  const res = await apiFetch("GET",'/logout-all')
+  await router.push({ name: 'login' })
+}
+
+const deleteAccount = async ()=>{
+  const res = await apiFetch("DELETE",'/users')
+  await router.push({ name: 'login' })
+}
+onMounted(()=>{
+  loadUserInfo();
+})
+
+</script>
 
 <template>
-  <form class="form">
+  <form class="form" @submit.prevent="edit">
     <h2>Редактирование профиля</h2>
     <span class="secondary"
       >Обновите свои данные. Поля, которые вы не хотите менять, можно оставить пустыми.</span
@@ -10,57 +92,61 @@
     <div class="form-field">
       <span>Текущий аватар</span>
       <img
-        src="https://picsum.photos/seed/avatar/300"
+        :src="
+          form.user.photo_file
+              ? config.storageHost + form.user.photo_file
+              : config.storageHost + '/photos/no_pfp.jpg'
+        "
         alt="Аватар"
         class="avatar"
         style="align-self: start"
       />
     </div>
 
-    <div class="form-field">
-      <label for="name">Имя</label>
-      <input name="name" id="name" type="text" class="input" value="r3lllax" />
-    </div>
-    <div class="form-field">
-      <label for="email">Email</label>
-      <input
-        name="email"
-        id="email"
-        type="email"
-        class="input"
-        value="turkevicaleksandr2@gmail.com"
-      />
-    </div>
-    <div class="form-field">
-      <span>Новый аватар</span>
-      <input name="photo" id="photo" type="file" />
-      <label for="photo" class="dropzone">
-        <span>Выбрать файл</span>
-        <span>или</span>
-        <span>перетащите изображение сюда</span>
-      </label>
-    </div>
+    <BaseInput
+      v-model="form.user.name"
+      label="Имя"
+      placeholder=""
+      :error="form.errors?.name"
+    />
 
-    <div class="form-field">
-      <label class="row" style="cursor: pointer">
-        <input type="checkbox" name="deletePhoto" style="width: 18px; height: 18px" />
-        <span>Удалить текущий аватар</span>
-      </label>
-    </div>
+    <BaseInput
+      v-model="form.user.email"
+      label="Email"
+      placeholder="example@example.com"
+      :error="form.errors?.email"
+    />
+    <BaseFileUpload
+      v-model="form.user.photo"
+      label="Новый аватар"
+      accept="image/*"
+      :error="form.errors?.photo"
+      @photo-deleted="
+        () => {
+          if (form.errors.photo != null) {
+            form.errors.photo = null
+          }
+        }
+      "
+    >
+      <span>Нажмите</span>
+      <span>или</span>
+      <span>перетащите файл сюда</span>
+    </BaseFileUpload>
 
-    <div class="form-field">
-      <label class="row space-between" style="cursor: pointer">
-        <span>Сделать профиль приватным</span>
-        <input type="checkbox" name="is_private" style="width: 18px; height: 18px" />
-      </label>
-      <span class="secondary"
-        >В приватном режиме ваши плейлисты и статистика не видны другим пользователям.</span
-      >
-    </div>
+    <BaseCheckbox
+      v-if="form.user.photo_file?.length > 0"
+      v-model="form.deletePhoto"
+      label-right="Удалить текущий аватар"
+    />
 
+    <BaseCheckbox
+      v-model="form.user.is_private"
+      label-left="Сделать профиль приватным"
+    />
     <div class="form-buttons">
       <button class="button" type="submit">Сохранить</button>
-      <RouterLink :to="{name:'profile'}" class="button-secondary">Отмена</RouterLink>
+      <button @click.prevent="router.back()" class="button-secondary">Отмена</button>
     </div>
   </form>
 
@@ -68,8 +154,8 @@
     <h2 style="color: var(--like)">Опасная зона</h2>
     <span class="secondary">Эти действия необратимы. Будьте внимательны.</span>
     <div class="form-buttons">
-      <a href="login.html" class="button-secondary">Выйти со всех устройств</a>
-      <button type="button" class="button-danger">
+      <button @click.prevent="logoutAll" class="button-secondary">Выйти со всех устройств</button>
+      <button @click.prevent="deleteAccount" type="button" class="button-danger">
         <svg
           class="ico"
           viewBox="0 0 24 24"

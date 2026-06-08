@@ -1,5 +1,4 @@
 <script setup>
-
 import { nextTick, onMounted, ref } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
@@ -10,21 +9,21 @@ import { usePlayer } from '@/hooks/usePlayer.js'
 
 const route = useRoute()
 const router = useRouter()
-const {state,next} = usePlayer()
+const { state, next } = usePlayer()
 const globalStats = ref({
-  data:{},
-  isLoading:false
+  data: {},
+  isLoading: false,
 })
 const songs = ref([])
 const options = ref({
-  totalRows:0,
-  isLoading:false,
-  canLoadMore:true,
-  pagination:{
-    currentPage:1,
-    from:0,
-    count:30
-  }
+  totalRows: 0,
+  isLoading: false,
+  canLoadMore: true,
+  pagination: {
+    currentPage: 1,
+    from: 0,
+    count: 30,
+  },
 })
 const loadMoreSongs = async () => {
   if (options.value.isLoading || !options.value.canLoadMore) return
@@ -33,20 +32,28 @@ const loadMoreSongs = async () => {
   const { from, count } = options.value.pagination
 
   try {
-    const res = await apiFetch("GET",`/users/my-tracks/listen-statistics?start=${from}&count=${count}`)
+    const res = await apiFetch(
+      'GET',
+      `/users/my-tracks/listen-statistics?start=${from}&count=${count}`,
+    )
 
     if (res.statistics?.length) {
-      songs.value.push(...res.statistics);
+      songs.value.push(...res.statistics)
       options.value.totalRows = res.totalRows
       options.value.pagination.from += count
-      options.value.pagination.currentPage ++
+      options.value.pagination.currentPage++
 
       if (res.statistics?.length < count) {
         options.value.canLoadMore = false
         finish()
       } else {
         await nextTick()
-        if (triggerRef.value && isTriggerVisible() && options.value.canLoadMore && !options.value.isLoading) {
+        if (
+          triggerRef.value &&
+          isTriggerVisible() &&
+          options.value.canLoadMore &&
+          !options.value.isLoading
+        ) {
           loadMoreSongs()
         }
       }
@@ -69,51 +76,52 @@ const { triggerRef, finish } = useInfiniteScroll(loadMoreSongs, {
 function isTriggerVisible() {
   if (!triggerRef.value) return false
   const rect = triggerRef.value.getBoundingClientRect()
-  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const buffer = 300
   const windowHeight = window.innerHeight
   return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
 }
 
 const loadGlobalStats = async () => {
-  const res = await apiFetch("GET","/users/my-tracks/general-info")
-  if (res.ok){
+  const res = await apiFetch('GET', '/users/my-tracks/general-info')
+  if (res.ok) {
     globalStats.value.data = res
   }
 }
 
-const showDeleteConfirm = ref(false);
+const showDeleteConfirm = ref(false)
 
 function openDeleteModal(songID) {
   songToDelete.value = songID
-  showDeleteConfirm.value = true;
+  showDeleteConfirm.value = true
 }
 
-
 const deleteTrack = async () => {
-  const res = await apiFetch("DELETE",`/songs/${songToDelete.value}`)
-  if (res.ok){
-    if (state.currentTrack?.id === songToDelete.value){
-      next();
+  const res = await apiFetch('DELETE', `/songs/${songToDelete.value}`)
+  if (res.ok) {
+    if (state.currentTrack?.id === songToDelete.value) {
+      next()
     }
-    state.playlist = state.playlist?.filter(track => track.id !== songToDelete.value);
-    state.originalPlaylist = state.originalPlaylist?.filter(track => track.id !== songToDelete.value);
+    state.playlist = state.playlist?.filter((track) => track.id !== songToDelete.value)
+    state.originalPlaylist = state.originalPlaylist?.filter(
+      (track) => track.id !== songToDelete.value,
+    )
 
     options.value = {
-      totalRows:0,
-      isLoading:false,
-      canLoadMore:true,
-      pagination:{
-        currentPage:1,
-        from:0,
-        count:30
-      }
+      totalRows: 0,
+      isLoading: false,
+      canLoadMore: true,
+      pagination: {
+        currentPage: 1,
+        from: 0,
+        count: 30,
+      },
     }
-    songs.value=[]
+    songs.value = []
     await loadMoreSongs()
   }
 }
 
-onMounted(()=>{
+onMounted(() => {
   loadGlobalStats()
 })
 </script>
@@ -122,7 +130,7 @@ onMounted(()=>{
   <section class="section">
     <div class="section-header">
       <h2>Мои треки</h2>
-      <RouterLink :to="{name:'songCreate'}" class="button">
+      <RouterLink :to="{ name: 'songCreate' }" class="button">
         <svg
           class="ico"
           viewBox="0 0 24 24"
@@ -141,11 +149,11 @@ onMounted(()=>{
     <div class="stat-grid">
       <div class="stat-card">
         <span class="label">Своих треков</span>
-        <span class="value">{{globalStats.data.songsCount}}</span>
+        <span class="value">{{ globalStats.data.songsCount }}</span>
       </div>
       <div class="stat-card">
         <span class="label">Всего лайков</span>
-        <span class="value">{{globalStats.data.tracksLikes}}</span>
+        <span class="value">{{ globalStats.data.tracksLikes }}</span>
       </div>
       <div class="stat-card">
         <span class="label">Прослушиваний</span>
@@ -153,7 +161,9 @@ onMounted(()=>{
       </div>
       <div class="stat-card">
         <span class="label">Доступно публично</span>
-        <span class="value">{{globalStats.data.publicTracks}} / {{globalStats.data.songsCount}}</span>
+        <span class="value"
+          >{{ globalStats.data.publicTracks }} / {{ globalStats.data.songsCount }}</span
+        >
       </div>
     </div>
   </section>
@@ -167,7 +177,7 @@ onMounted(()=>{
         <span class="duration">Действия</span>
       </div>
       <SongRow v-for="(song, index) in songs" :song="song" :index="index" :key="index">
-        <RouterLink :to="{name:'songEdit',params:{id:song.id}}" class="button">
+        <RouterLink :to="{ name: 'songEdit', params: { id: song.id } }" class="button">
           <svg
             class="ico"
             viewBox="0 0 24 24"
@@ -214,7 +224,7 @@ onMounted(()=>{
 </template>
 
 <style scoped>
-.modal-overlay{
+.modal-overlay {
   background-color: rgba(0, 0, 0, 0.05) !important;
 }
 </style>

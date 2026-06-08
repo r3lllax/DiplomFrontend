@@ -1,25 +1,25 @@
 <script setup>
 const props = defineProps({
-  color:{
+  color: {
     type: String,
-    default: "white",
+    default: 'white',
   },
-  count:{
+  count: {
     type: Number,
     default: 3,
   },
-  size:{
+  size: {
     type: String,
     default: '5px',
   },
-  gap:{
+  gap: {
     type: String,
     default: '5px',
   },
-  high:{
+  high: {
     type: String,
     default: '-10px',
-  }
+  },
 })
 </script>
 
@@ -27,13 +27,12 @@ const props = defineProps({
   <div class="wave-dots">
     <div v-for="dot in count" class="dot" :key="dot"></div>
   </div>
-
 </template>
 
 <style scoped>
 .wave-dots {
   display: flex;
-  gap: v-bind(gap); /* Расстояние между точками */
+  gap: v-bind(gap);
   align-items: center;
 }
 
@@ -45,7 +44,6 @@ const props = defineProps({
   animation: wave 1.2s infinite ease-in-out;
 }
 
-/* Задержка для каждой точки, чтобы создать волну */
 .dot:nth-child(1) {
   animation-delay: -0.4s;
 }
@@ -58,13 +56,13 @@ const props = defineProps({
   animation-delay: 0s;
 }
 
-/* Ключевые кадры: движение вверх и вниз */
 @keyframes wave {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(v-bind(high)); /* Высота прыжка точки */
+    transform: translateY(v-bind(high));
   }
 }
 </style>

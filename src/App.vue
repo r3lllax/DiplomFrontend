@@ -7,8 +7,8 @@ import PlayerBar from '@/components/PlayerBar.vue'
 import { useRoute } from 'vue-router'
 import { usePlayer } from '@/hooks/usePlayer.js'
 
-const token = ref(localStorage.getItem('token') || "")
-const { state: playerState, toggleVisibility } = usePlayer();
+const token = ref(localStorage.getItem('token') || '')
+const { state: playerState, toggleVisibility } = usePlayer()
 const setToken = (newToken) => {
   localStorage.setItem('token', newToken)
   syncToken()
@@ -21,31 +21,31 @@ const deleteToken = () => {
   token.value = ''
 }
 
-provide('setToken',setToken)
-provide('getToken',getToken)
-provide('deleteToken',deleteToken)
+provide('setToken', setToken)
+provide('getToken', getToken)
+provide('deleteToken', deleteToken)
 
 const syncToken = () => {
   token.value = localStorage.getItem('token')
 }
 
-const { payload, invalidToken } = useJwtRefresher(token, setToken);
-provide('payload',payload)
+const { payload, invalidToken } = useJwtRefresher(token, setToken)
+provide('payload', payload)
 
-provide('deleteToken',deleteToken)
+provide('deleteToken', deleteToken)
 
-const route = useRoute();
-const isAuthenticated  = token.value?.length>0;
+const route = useRoute()
+const isAuthenticated = token.value?.length > 0
 
-const hiddenRoutes = ['login', 'register'];
+const hiddenRoutes = ['login', 'register']
 
 const shouldShowPlayer = computed(() => {
-  return isAuthenticated && !hiddenRoutes.includes(route.name);
-});
+  return isAuthenticated && !hiddenRoutes.includes(route.name)
+})
 
 const openPlayer = () => {
-  if (!playerState.isVisible) toggleVisibility();
-};
+  if (!playerState.isVisible) toggleVisibility()
+}
 </script>
 
 <template>
@@ -61,7 +61,15 @@ const openPlayer = () => {
     @click="openPlayer"
     aria-label="Открыть плеер"
   >
-    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      class="ico"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <path d="M9 18V5l12-2v13" />
       <circle cx="6" cy="18" r="3" />
       <circle cx="18" cy="16" r="3" />
@@ -81,7 +89,7 @@ const openPlayer = () => {
   height: 56px;
   font-size: 24px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   z-index: 1000;
   display: flex;
   align-items: center;

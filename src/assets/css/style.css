@@ -186,7 +186,6 @@ label[for='menu'] {
   width: 100%;
 }
 
-
 header:has(#menu:checked) .header-menu {
   max-height: 600px;
   padding-top: 10px;
@@ -242,7 +241,6 @@ header:has(#menu:checked) .header-menu {
   border: none;
   text-decoration: none;
 }
-
 
 .icon-btn:hover {
   background-color: var(--accent);
@@ -598,7 +596,7 @@ input[type='file'] {
   white-space: nowrap;
 }
 .track-row .duration {
-  text-align: start ;
+  text-align: start;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
@@ -610,7 +608,7 @@ input[type='file'] {
 }
 
 @media (min-width: 700px) {
-  .entity-meta .type{
+  .entity-meta .type {
     justify-content: start !important;
   }
   .track-list-head,
@@ -1034,7 +1032,7 @@ footer {
   width: 44px;
   height: 44px;
 }
-.repeat-badge{
+.repeat-badge {
   margin-left: 5px !important;
 }
 .player-btn.play:hover {
@@ -1100,10 +1098,9 @@ footer {
   .player-extra {
     display: flex;
   }
-
 }
 @media (min-width: 1200px) {
-  .player{
+  .player {
     left: 20%;
     right: 20%;
   }
@@ -1190,7 +1187,7 @@ footer {
 
 .error-message {
   border: 1px solid #e53e3e;
-  border-radius: .5rem;
+  border-radius: 0.5rem;
   padding: 1rem;
   color: #ff0000;
   background-color: rgba(253, 209, 209, 0.58);
@@ -1234,8 +1231,6 @@ footer {
   border-radius: 8px;
 }
 
-
-
 /* Анимированная волна (5 полосок) */
 .waveform {
   display: flex;
@@ -1251,15 +1246,37 @@ footer {
   animation: wave 1s ease-in-out infinite;
 }
 
-.waveform span:nth-child(1) { height: 8px; animation-delay: 0s; }
-.waveform span:nth-child(2) { height: 16px; animation-delay: 0.1s; }
-.waveform span:nth-child(3) { height: 22px; animation-delay: 0.2s; }
-.waveform span:nth-child(4) { height: 16px; animation-delay: 0.3s; }
-.waveform span:nth-child(5) { height: 8px; animation-delay: 0.4s; }
+.waveform span:nth-child(1) {
+  height: 8px;
+  animation-delay: 0s;
+}
+.waveform span:nth-child(2) {
+  height: 16px;
+  animation-delay: 0.1s;
+}
+.waveform span:nth-child(3) {
+  height: 22px;
+  animation-delay: 0.2s;
+}
+.waveform span:nth-child(4) {
+  height: 16px;
+  animation-delay: 0.3s;
+}
+.waveform span:nth-child(5) {
+  height: 8px;
+  animation-delay: 0.4s;
+}
 
 @keyframes wave {
-  0%, 100% { transform: scaleY(0.6); opacity: 0.6; }
-  50% { transform: scaleY(1.2); opacity: 1; }
+  0%,
+  100% {
+    transform: scaleY(0.6);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleY(1.2);
+    opacity: 1;
+  }
 }
 
 /* Контейнер кнопки */
@@ -1299,15 +1316,37 @@ footer {
   animation: wave 1s ease-in-out infinite;
 }
 
-.waveform span:nth-child(1) { height: 8px; animation-delay: 0s; }
-.waveform span:nth-child(2) { height: 16px; animation-delay: 0.1s; }
-.waveform span:nth-child(3) { height: 22px; animation-delay: 0.2s; }
-.waveform span:nth-child(4) { height: 16px; animation-delay: 0.3s; }
-.waveform span:nth-child(5) { height: 8px; animation-delay: 0.4s; }
+.waveform span:nth-child(1) {
+  height: 8px;
+  animation-delay: 0s;
+}
+.waveform span:nth-child(2) {
+  height: 16px;
+  animation-delay: 0.1s;
+}
+.waveform span:nth-child(3) {
+  height: 22px;
+  animation-delay: 0.2s;
+}
+.waveform span:nth-child(4) {
+  height: 16px;
+  animation-delay: 0.3s;
+}
+.waveform span:nth-child(5) {
+  height: 8px;
+  animation-delay: 0.4s;
+}
 
 @keyframes wave {
-  0%, 100% { transform: scaleY(0.6); opacity: 0.6; }
-  50% { transform: scaleY(1.2); opacity: 1; }
+  0%,
+  100% {
+    transform: scaleY(0.6);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleY(1.2);
+    opacity: 1;
+  }
 }
 
 /* Информация о треке */
@@ -1345,10 +1384,9 @@ footer {
   transform: rotate(5deg) scale(1.1);
 }
 
-
 .scroll-trigger {
   padding: 10px;
-  height: 20px;          /* маленькая высота, чтобы он был в потоке */
+  height: 20px; /* маленькая высота, чтобы он был в потоке */
   margin-top: 10px;
   pointer-events: none;
 }

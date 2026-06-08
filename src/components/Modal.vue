@@ -2,7 +2,10 @@
   <Teleport to="body">
     <Transition name="fade" @after-leave="emit('afterClose')">
       <div v-if="modelValue" class="modal-overlay" @click.self="close">
-        <div class="modal-container" :class="{ 'modal-sm': size === 'sm', 'modal-lg': size === 'lg' }">
+        <div
+          class="modal-container"
+          :class="{ 'modal-sm': size === 'sm', 'modal-lg': size === 'lg' }"
+        >
           <div class="modal-header">
             <slot name="header">
               <h3>{{ title }}</h3>
@@ -25,23 +28,23 @@
 
 <script setup>
 const props = defineProps({
-  modelValue: Boolean,   // v-model видимости
+  modelValue: Boolean,
   title: String,
   content: String,
   size: {
     type: String,
-    default: 'md',      // 'sm', 'md', 'lg'
-    validator: (v) => ['sm', 'md', 'lg'].includes(v)
-  }
-});
+    default: 'md',
+    validator: (v) => ['sm', 'md', 'lg'].includes(v),
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'afterClose']);
+const emit = defineEmits(['update:modelValue', 'afterClose'])
 defineOptions({
-  inheritAttrs: false
-});
+  inheritAttrs: false,
+})
 const close = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped>
@@ -71,8 +74,12 @@ const close = () => {
   animation: slideUp 0.2s ease;
 }
 
-.modal-sm { width: 400px; }
-.modal-lg { width: 800px; }
+.modal-sm {
+  width: 400px;
+}
+.modal-lg {
+  width: 800px;
+}
 
 .modal-header {
   display: flex;
@@ -110,7 +117,6 @@ const close = () => {
   gap: 12px;
 }
 
-/* Анимации */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s ease;
@@ -138,7 +144,6 @@ const close = () => {
   }
 }
 
-/* Тёмная тема (по желанию) */
 @media (prefers-color-scheme: dark) {
   .modal-container {
     background: #1f2937;
@@ -154,7 +159,9 @@ const close = () => {
 .modal-container {
   background: #ffffff;
   border-radius: 28px;
-  box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.02);
+  box-shadow:
+    0 20px 35px -8px rgba(0, 0, 0, 0.1),
+    0 0 0 1px rgba(0, 0, 0, 0.02);
 }
 
 .modal-header {

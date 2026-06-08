@@ -6,46 +6,41 @@ import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 const form = ref({
-  form:{
-    name:'',
-    author:'',
-    volume:null,
-    audio:null,
+  form: {
+    name: '',
+    author: '',
+    volume: null,
+    audio: null,
   },
-  errors:[],
-  isLoading:false
+  errors: [],
+  isLoading: false,
 })
 
-
 const create = async () => {
-  if (form.value.isLoading) return;
+  if (form.value.isLoading) return
   form.value.errors = []
-  form.value.isLoading = true;
+  form.value.isLoading = true
 
-  const formData = new FormData();
+  const formData = new FormData()
 
-  formData.append('name',form.value.form.name)
-  formData.append('author',form.value.form.author)
-  if (form.value.form.volume != null){
-    formData.append('volume',form.value.form.volume)
-  }if (form.value.form.audio != null){
-    formData.append('audio',form.value.form.audio)
+  formData.append('name', form.value.form.name)
+  formData.append('author', form.value.form.author)
+  if (form.value.form.volume != null) {
+    formData.append('volume', form.value.form.volume)
+  }
+  if (form.value.form.audio != null) {
+    formData.append('audio', form.value.form.audio)
   }
 
-  const res = await apiFetch("POST","/songs",formData)
-  form.value.isLoading = false;
-  if(res.errors){
-    form.value.errors = res.errors;
-    return;
+  const res = await apiFetch('POST', '/songs', formData)
+  form.value.isLoading = false
+  if (res.errors) {
+    form.value.errors = res.errors
+    return
   }
 
-
-  await router.push({ name: "songs" })
-
-
+  await router.push({ name: 'songs' })
 }
-
-
 </script>
 
 <template>
@@ -53,23 +48,49 @@ const create = async () => {
     <h2>Загрузка трека</h2>
     <span class="secondary">Заполните информацию о треке и выберите аудиофайл с обложкой.</span>
 
-    <BaseInput v-model="form.form.name" label="Название" placeholder="Название трека" :error="form.errors?.name" />
-    <BaseInput v-model="form.form.author" label="Автор" placeholder="Оригинальный исполнител(ь/и)" :error="form.errors?.author" />
-    <BaseFileUpload v-model="form.form.volume" label="Обложка" accept="image/*" :error="form.errors?.volume" @photo-deleted="()=>{
-        if (form.errors.volume != null){
-          form.errors.volume = null
+    <BaseInput
+      v-model="form.form.name"
+      label="Название"
+      placeholder="Название трека"
+      :error="form.errors?.name"
+    />
+    <BaseInput
+      v-model="form.form.author"
+      label="Автор"
+      placeholder="Оригинальный исполнител(ь/и)"
+      :error="form.errors?.author"
+    />
+    <BaseFileUpload
+      v-model="form.form.volume"
+      label="Обложка"
+      accept="image/*"
+      :error="form.errors?.volume"
+      @photo-deleted="
+        () => {
+          if (form.errors.volume != null) {
+            form.errors.volume = null
+          }
         }
-      }" >
+      "
+    >
       <span>Нажмите</span>
       <span>или</span>
       <span>перетащите файл сюда</span>
     </BaseFileUpload>
 
-    <BaseFileUpload v-model="form.form.audio" label="Аудиофайл" accept="audio/*" :error="form.errors?.audio" @photo-deleted="()=>{
-        if (form.errors.audio != null){
-          form.errors.audio = null
+    <BaseFileUpload
+      v-model="form.form.audio"
+      label="Аудиофайл"
+      accept="audio/*"
+      :error="form.errors?.audio"
+      @photo-deleted="
+        () => {
+          if (form.errors.audio != null) {
+            form.errors.audio = null
+          }
         }
-      }" >
+      "
+    >
       <span>Выбрать .mp3 / .wav</span>
       <span>или</span>
       <span>перетащите файл сюда</span>

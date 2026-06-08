@@ -5,7 +5,6 @@
       <ul v-else class="playlists-list">
         <li v-for="pl in playlists" :key="pl.id" class="playlist-item">
           <label class="playlist-label">
-            <!-- Кастомный чекбокс скрываем, создаём свой -->
             <input
               type="checkbox"
               :checked="pl.has_song"
@@ -14,8 +13,13 @@
             />
             <span class="custom-checkbox"></span>
             <span class="playlist-title">{{ pl.title }}</span>
-            <!-- Иконка плейлиста (декоративная) -->
-            <svg class="playlist-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg
+              class="playlist-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
               <path d="M3 5h18M3 12h18M3 19h12" />
             </svg>
           </label>
@@ -30,84 +34,79 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-import Modal from './Modal.vue';
-import apiFetch from '@/helpers/apiFetch.js';
+import { ref, watch } from 'vue'
+import Modal from './Modal.vue'
+import apiFetch from '@/helpers/apiFetch.js'
 
 const props = defineProps({
   trackId: {
     type: Number,
     required: false,
   },
-  modelValue: Boolean,   // v-model видимости
-});
+  modelValue: Boolean,
+})
 
-const emit = defineEmits(['update:modelValue', 'updated']);
+const emit = defineEmits(['update:modelValue', 'updated'])
 
-const visible = ref(props.modelValue);
-watch(visible, (val) => emit('update:modelValue', val));
-watch(() => props.modelValue, (val) => (visible.value = val));
+const visible = ref(props.modelValue)
+watch(visible, (val) => emit('update:modelValue', val))
+watch(
+  () => props.modelValue,
+  (val) => (visible.value = val),
+)
 
-const playlists = ref([]);
-const loading = ref(false);
-const updatingPlaylistId = ref(null);
+const playlists = ref([])
+const loading = ref(false)
+const updatingPlaylistId = ref(null)
 
-// Загрузка списка плейлистов для текущего трека
 async function loadPlaylists() {
-  if (!props.trackId) return;
-  loading.value = true;
+  if (!props.trackId) return
+  loading.value = true
   try {
-    const res = await apiFetch('GET', `/songs/${props.trackId}/user-playlists`);
+    const res = await apiFetch('GET', `/songs/${props.trackId}/user-playlists`)
     if (res.playlists) {
-      playlists.value = res.playlists;
+      playlists.value = res.playlists
     }
   } catch (err) {
-    console.error('Ошибка загрузки плейлистов', err);
+    console.error('Ошибка загрузки плейлистов', err)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 
-// Обработка изменения чекбокса (добавление/удаление)
 async function togglePlaylist(playlist, isChecked) {
-  updatingPlaylistId.value = playlist.id;
+  updatingPlaylistId.value = playlist.id
   try {
-    let response;
+    let response
     if (isChecked) {
-      // Добавить трек в плейлист
       response = await apiFetch('POST', `/playlists/${playlist.id}/songs/${props.trackId}`, {
         trackId: props.trackId,
-      });
+      })
     } else {
-      // Удалить трек из плейлиста
-      response = await apiFetch('DELETE', `/playlists/${playlist.id}/songs/${props.trackId}`);
+      response = await apiFetch('DELETE', `/playlists/${playlist.id}/songs/${props.trackId}`)
     }
     if (response && response.code === 200) {
-      // Обновляем локальный флаг has_song
-      playlist.has_song = isChecked;
-      emit('updated', { playlistId: playlist.id, trackId: props.trackId, hasSong: isChecked });
+      playlist.has_song = isChecked
+      emit('updated', { playlistId: playlist.id, trackId: props.trackId, hasSong: isChecked })
     } else {
-      // Откатываем чекбокс, если запрос не удался
-      playlist.has_song = !isChecked;
+      playlist.has_song = !isChecked
     }
   } catch (err) {
-    console.error('Ошибка', err);
-    playlist.has_song = !isChecked; // откат
+    console.error('Ошибка', err)
+    playlist.has_song = !isChecked
   } finally {
-    updatingPlaylistId.value = null;
+    updatingPlaylistId.value = null
   }
 }
 
-// Открытие модалки – загружаем плейлисты
 watch(visible, (val) => {
   if (val && !playlists.value.length) {
-    loadPlaylists();
+    loadPlaylists()
   }
-});
+})
 </script>
 
 <style scoped>
-/* Общие стили для модального тела */
 .loading {
   text-align: center;
   padding: 2rem;
@@ -138,7 +137,6 @@ watch(visible, (val) => {
   transform: translateX(4px);
 }
 
-/* Лейбл – основная область клика */
 .playlist-label {
   flex: 1;
   display: flex;
@@ -149,7 +147,6 @@ watch(visible, (val) => {
   user-select: none;
 }
 
-/* Скрываем стандартный чекбокс */
 .playlist-label input {
   position: absolute;
   opacity: 0;
@@ -157,7 +154,6 @@ watch(visible, (val) => {
   height: 0;
 }
 
-/* Кастомный чекбокс */
 .custom-checkbox {
   width: 20px;
   height: 20px;
@@ -171,7 +167,6 @@ watch(visible, (val) => {
   flex-shrink: 0;
 }
 
-/* Состояние checked – добавляем галочку */
 .playlist-label input:checked + .custom-checkbox {
   background: #1db954;
   border-color: #1db954;
@@ -179,13 +174,12 @@ watch(visible, (val) => {
 }
 
 .playlist-label input:checked + .custom-checkbox::after {
-  content: "✓";
+  content: '✓';
   color: white;
   font-size: 14px;
   font-weight: bold;
 }
 
-/* Disabled стиль */
 .playlist-label input:disabled + .custom-checkbox {
   background: #e9ecef;
   border-color: #dee2e6;
@@ -199,7 +193,6 @@ watch(visible, (val) => {
   flex: 1;
 }
 
-/* Иконка плейлиста (декор) */
 .playlist-icon {
   width: 20px;
   height: 20px;
@@ -212,7 +205,6 @@ watch(visible, (val) => {
   color: #1db954;
 }
 
-/* Спиннер */
 .spinner {
   width: 18px;
   height: 18px;
@@ -224,6 +216,8 @@ watch(visible, (val) => {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

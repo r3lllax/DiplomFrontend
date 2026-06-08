@@ -1,5 +1,4 @@
 <script setup>
-
 import { useRoute } from 'vue-router'
 import { onMounted, ref, watch } from 'vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
@@ -8,38 +7,36 @@ import SongCard from '@/components/SongCard.vue'
 
 const route = useRoute()
 
-const error = route.name === "forbidden"?"403" : "404"
-const message = route.name === "forbidden"
-  ? "Доступ ограничен. Возможно, ссылка устарела или изменилась приватность ресурса. Но у нас есть для вас кое-что ещё."
-  : "Кажется, этот трек не найден. Возможно, ссылка устарела или страница была удалена. Но у нас есть для вас кое-что ещё."
-
+const error = route.name === 'forbidden' ? '403' : '404'
+const message =
+  route.name === 'forbidden'
+    ? 'Доступ ограничен. Возможно, ссылка устарела или изменилась приватность ресурса. Но у нас есть для вас кое-что ещё.'
+    : 'Кажется, этот трек не найден. Возможно, ссылка устарела или страница была удалена. Но у нас есть для вас кое-что ещё.'
 
 const songs = ref()
 const isLoading = ref(false)
-const { playTrack } = usePlayer();
-const {state} = usePlayer()
-const loadSongs = async (from=0,count=5) => {
-
+const { playTrack } = usePlayer()
+const { state } = usePlayer()
+const loadSongs = async (from = 0, count = 5) => {
   songs.value = null
   isLoading.value = true
-  const res = await apiFetch("GET",`/songs/?start=${from}&count=${count}&sorted=true`)
+  const res = await apiFetch('GET', `/songs/?start=${from}&count=${count}&sorted=true`)
   if (res.ok) {
     songs.value = res.data
   }
   isLoading.value = false
 }
 
-
-watch(songs,(newSongs,oldSongs)=>{
-  if(newSongs){
-    state.playlist=newSongs;
+watch(songs, (newSongs, oldSongs) => {
+  if (newSongs) {
+    state.playlist = newSongs
   }
 })
 function play(track, index) {
-  playTrack(track, index, songs.value);
+  playTrack(track, index, songs.value)
 }
-onMounted(async ()=> {
-  await loadSongs();
+onMounted(async () => {
+  await loadSongs()
 })
 </script>
 
@@ -61,11 +58,11 @@ onMounted(async ()=> {
       {{ message }}
     </p>
     <div class="error-actions">
-      <RouterLink :to="{name:'home'}" class="button">
+      <RouterLink :to="{ name: 'home' }" class="button">
         <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5v14l11-7z" /></svg>
         На главную
       </RouterLink>
-      <RouterLink :to="{name:'songs'}" class="button-secondary">
+      <RouterLink :to="{ name: 'songs' }" class="button-secondary">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 6h16M4 12h10M4 18h10" />
           <circle cx="18" cy="16" r="3" />
@@ -78,10 +75,10 @@ onMounted(async ()=> {
   <section class="section">
     <div class="section-header">
       <h2>Возможно, вам понравятся популярные треки</h2>
-      <RouterLink :to="{name:'songs'}" class="link-more">все треки →</RouterLink>
+      <RouterLink :to="{ name: 'songs' }" class="link-more">все треки →</RouterLink>
     </div>
     <div class="card-grid">
-      <SongCard v-for="(song,index) in songs" :play="play" :song="song" :idx="index" />
+      <SongCard v-for="(song, index) in songs" :play="play" :song="song" :idx="index" />
     </div>
   </section>
 </template>

@@ -52,11 +52,11 @@ const props = defineProps({
   disabled: Boolean,
   readonly: Boolean,
   required: Boolean,
-  id: { type: String, default: () => `field-${Math.random().toString(36).substr(2, 8)}` }
-});
+  id: { type: String, default: () => `field-${Math.random().toString(36).substr(2, 8)}` },
+})
 
-const emit = defineEmits(['update:modelValue', 'blur']);
+const emit = defineEmits(['update:modelValue', 'blur'])
 
-const onInput = (e) => emit('update:modelValue', e.target.value);
-const onBlur = (e) => emit('blur', e);
+const onInput = (e) => emit('update:modelValue', e.target.value)
+const onBlur = (e) => emit('blur', e)
 </script>

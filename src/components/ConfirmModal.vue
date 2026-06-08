@@ -13,8 +13,8 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-import Modal from './Modal.vue';
+import { ref, watch } from 'vue'
+import Modal from './Modal.vue'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -22,25 +22,28 @@ const props = defineProps({
   message: { type: String, required: true },
   confirmText: { type: String, default: 'Да' },
   cancelText: { type: String, default: 'Отмена' },
-  confirmVariant: { type: String, default: 'primary' } // 'primary', 'danger'
-});
+  confirmVariant: { type: String, default: 'primary' }, // 'primary', 'danger'
+})
 
-const emit = defineEmits(['update:modelValue', 'confirm', 'cancel']);
+const emit = defineEmits(['update:modelValue', 'confirm', 'cancel'])
 
-const visible = ref(props.modelValue);
+const visible = ref(props.modelValue)
 
-watch(visible, (val) => emit('update:modelValue', val));
-watch(() => props.modelValue, (val) => (visible.value = val));
+watch(visible, (val) => emit('update:modelValue', val))
+watch(
+  () => props.modelValue,
+  (val) => (visible.value = val),
+)
 
 const confirm = () => {
-  visible.value = false;
-  emit('confirm');
-};
+  visible.value = false
+  emit('confirm')
+}
 
 const cancel = () => {
-  visible.value = false;
-  emit('cancel');
-};
+  visible.value = false
+  emit('cancel')
+}
 </script>
 
 <style scoped>

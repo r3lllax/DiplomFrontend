@@ -64,7 +64,6 @@ def create_word_document(files_data, output_path="directory_content.docx"):
             content = f"// Ошибка чтения: {e}"
 
         add_code_paragraph(doc, content)
-        doc.add_paragraph("―" * 50)
 
     doc.save(output_path)
     print(f"Готово: {output_path}")

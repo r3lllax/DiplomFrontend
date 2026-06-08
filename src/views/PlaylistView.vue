@@ -12,30 +12,30 @@ const payload = inject('payload')
 const route = useRoute()
 const router = useRouter()
 const isLoading = ref(false)
-const {state,playTrack} = usePlayer()
+const { state, playTrack } = usePlayer()
 const playlist = ref()
 const songs = ref([])
 const options = ref({
-  totalRows:0,
-  isLoading:false,
-  canLoadMore:true,
-  pagination:{
-    currentPage:1,
-    from:0,
-    count:30
-  }
+  totalRows: 0,
+  isLoading: false,
+  canLoadMore: true,
+  pagination: {
+    currentPage: 1,
+    from: 0,
+    count: 30,
+  },
 })
 
 const loadPlaylistInfo = async () => {
   options.isLoading = true
-  const res = await apiFetch("GET",`/playlists/${route.params.id}`)
+  const res = await apiFetch('GET', `/playlists/${route.params.id}`)
   options.isLoading = false
   if (res.ok) {
     playlist.value = res.playlist_info
-  } else if (res.code===403){
-    router.push({ name: "forbidden"})
-  } else if (res.code===404){
-    router.push({ name: "notfound"})
+  } else if (res.code === 403) {
+    router.push({ name: 'forbidden' })
+  } else if (res.code === 404) {
+    router.push({ name: 'notfound' })
   }
 }
 
@@ -46,24 +46,35 @@ const loadMoreSongs = async () => {
   const { from, count } = options.value.pagination
 
   try {
-    const res = await apiFetch("GET",`/playlists/${route.params.id}/songs?start=${from}&count=${count}`)
+    const res = await apiFetch(
+      'GET',
+      `/playlists/${route.params.id}/songs?start=${from}&count=${count}`,
+    )
 
     if (res.songs?.length) {
-      songs.value.push(...res.songs.map(song => ({
-        ...song,
-        volume_path: song.volumePath,
-        file_path: song.filePath
-      })));      options.value.totalRows = res.totalRows
+      songs.value.push(
+        ...res.songs.map((song) => ({
+          ...song,
+          volume_path: song.volumePath,
+          file_path: song.filePath,
+        })),
+      )
+      options.value.totalRows = res.totalRows
       options.value.pagination.from += count
-      options.value.pagination.currentPage ++
+      options.value.pagination.currentPage++
 
       if (res.songs?.length < count) {
         options.value.canLoadMore = false
         finish()
       } else {
         await nextTick()
-        if (triggerRef.value && isTriggerVisible() && options.value.canLoadMore && !options.value.isLoading) {
-          loadMoreSongs() // рекурсивно грузим следующую страницу
+        if (
+          triggerRef.value &&
+          isTriggerVisible() &&
+          options.value.canLoadMore &&
+          !options.value.isLoading
+        ) {
+          loadMoreSongs()
         }
       }
     } else {
@@ -85,104 +96,142 @@ const { triggerRef, finish } = useInfiniteScroll(loadMoreSongs, {
 function isTriggerVisible() {
   if (!triggerRef.value) return false
   const rect = triggerRef.value.getBoundingClientRect()
-  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const buffer = 300
   const windowHeight = window.innerHeight
   return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
 }
 function play(track, index) {
-  playTrack(track, index, songs.value);
+  playTrack(track, index, songs.value)
 }
 
-const playFromZero = () =>{
+const playFromZero = () => {
   const song = songs.value[0]
-  play(song,0)
+  play(song, 0)
 }
 
 async function toggleLike() {
-  if (isLoading.value) return;
+  if (isLoading.value) return
 
-  isLoading.value = true;
-  let res;
-  if (playlist.value.is_liked){
-    res = await apiFetch("POST",`/playlists/${playlist.value.id}/unlike`)
-    if (res==null ){
-      playlist.value.is_liked = false;
+  isLoading.value = true
+  let res
+  if (playlist.value.is_liked) {
+    res = await apiFetch('POST', `/playlists/${playlist.value.id}/unlike`)
+    if (res == null) {
+      playlist.value.is_liked = false
     }
-  }else {
-    res = await apiFetch("POST",`/playlists/${playlist.value.id}/like`)
-    if (res==null){
-      playlist.value.is_liked = true;
+  } else {
+    res = await apiFetch('POST', `/playlists/${playlist.value.id}/like`)
+    if (res == null) {
+      playlist.value.is_liked = true
     }
   }
 
-  isLoading.value = false;
+  isLoading.value = false
 }
 
-const afterDelete = async () =>{
+const afterDelete = async () => {
   options.value = {
-    totalRows:0,
-    isLoading:false,
-    canLoadMore:true,
-    pagination:{
-      currentPage:1,
-      from:0,
-      count:30
-    }
+    totalRows: 0,
+    isLoading: false,
+    canLoadMore: true,
+    pagination: {
+      currentPage: 1,
+      from: 0,
+      count: 30,
+    },
   }
-  songs.value=[]
+  songs.value = []
   await loadMoreSongs()
 }
 
-onMounted(()=>{
+onMounted(() => {
   loadPlaylistInfo()
   loadMoreSongs()
 })
-
 </script>
 
 <template>
   <section v-if="playlist" class="entity-hero">
     <div class="entity-cover">
-      <img :src="playlist.volume_path
-          ?config.storageHost+playlist.volume_path
-          :playlist.userInfo.photo_file
-            ?config.storageHost+playlist.userInfo.photo_file
-            :config.storageHost+'/photos/no_pfp.jpg'" alt="Обложка плейлиста" />
+      <img
+        :src="
+          playlist.volume_path
+            ? config.storageHost + playlist.volume_path
+            : playlist.userInfo.photo_file
+              ? config.storageHost + playlist.userInfo.photo_file
+              : config.storageHost + '/photos/no_pfp.jpg'
+        "
+        alt="Обложка плейлиста"
+      />
     </div>
     <div class="entity-meta">
-      <span class="type">Плейлист · <span class="badge" :class="{'private':playlist.is_private}">{{playlist.is_private?"Приватный":"Общедоступный"}}</span></span>
-      <h1 class="title">{{playlist.title?playlist.title:playlist.name}}</h1>
-      <p class="description">{{ playlist.description?playlist.description:"Описание отсутствует" }}</p>
+      <span class="type"
+        >Плейлист ·
+        <span class="badge" :class="{ private: playlist.is_private }">{{
+          playlist.is_private ? 'Приватный' : 'Общедоступный'
+        }}</span></span
+      >
+      <h1 class="title">{{ playlist.title ? playlist.title : playlist.name }}</h1>
+      <p class="description">
+        {{ playlist.description ? playlist.description : 'Описание отсутствует' }}
+      </p>
       <div class="meta-row">
-        <RouterLink :to="{name:'user',params:{id:playlist.userInfo.id}}" class="row" style="text-decoration: none; color: inherit; gap: 8px">
+        <RouterLink
+          :to="{ name: `${playlist.userInfo.id == payload.userID?'profile':'user'}`, params: { id: playlist.userInfo.id } }"
+          class="row"
+          style="text-decoration: none; color: inherit; gap: 8px"
+        >
           <img
-            :src="playlist.userInfo.photo_file
-            ?config.storageHost+playlist.userInfo.photo_file
-            :config.storageHost+'/photos/no_pfp.jpg'"
+            :src="
+              playlist.userInfo.photo_file
+                ? config.storageHost + playlist.userInfo.photo_file
+                : config.storageHost + '/photos/no_pfp.jpg'
+            "
             class="avatar sm"
             style="width: 28px; height: 28px"
           />
-          <span>{{playlist.userInfo.name}}</span>
+          <span>{{ playlist.userInfo.name }}</span>
         </RouterLink>
         <span>·</span>
-        <span>{{playlist.songs_count}} {{ numToWord(playlist.songs_count,["трек","трека","треков"]) }}</span>
+        <span
+          >{{ playlist.songs_count }}
+          {{ numToWord(playlist.songs_count, ['трек', 'трека', 'треков']) }}</span
+        >
         <span>·</span>
         <span>{{ secondsToHms(playlist.duration) }}</span>
       </div>
       <div class="entity-actions">
-        <button type="button" v-if="playlist.songs_count!==0" class="button" @click.prevent="playFromZero">
+        <button
+          type="button"
+          v-if="playlist.songs_count !== 0"
+          class="button"
+          @click.prevent="playFromZero"
+        >
           <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
           Слушать
         </button>
-        <button v-if="playlist.userInfo.id !== payload.userID" type="button" class="button-secondary" @click.prevent="toggleLike">
-          <svg class="ico" viewBox="0 0 24 24" :fill="playlist.is_liked?'#B14545FF':'currentColor'">
+        <button
+          v-if="playlist.userInfo.id !== payload.userID"
+          type="button"
+          class="button-secondary"
+          @click.prevent="toggleLike"
+        >
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            :fill="playlist.is_liked ? '#B14545FF' : 'currentColor'"
+          >
             <path
               d="M12 21s-7-4.35-9.5-9C.5 7.5 3 4 6.5 4 8.5 4 10.5 5 12 7c1.5-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 12 19 16.65 12 21 12 21z"
             />
           </svg>
           <template v-if="!playlist.is_liked">Лайкнуть</template>
         </button>
-        <RouterLink v-if="payload.userID===playlist.userInfo.id" :to="{name:'playlistEdit',params:{id:playlist.id}}" class="button-secondary">
+        <RouterLink
+          v-if="payload.userID === playlist.userInfo.id"
+          :to="{ name: 'playlistEdit', params: { id: playlist.id } }"
+          class="button-secondary"
+        >
           <svg
             class="ico"
             viewBox="0 0 24 24"
@@ -209,7 +258,15 @@ onMounted(()=>{
         <span class="col-listens">Прослушиваний</span>
         <span class="duration">Время</span>
       </div>
-      <SongRow v-for="(song, index) in songs" :song="song" :index="index" :key="index" :playlist="playlist" :afterDelete="afterDelete" :play="play"/>
+      <SongRow
+        v-for="(song, index) in songs"
+        :song="song"
+        :index="index"
+        :key="index"
+        :playlist="playlist"
+        :afterDelete="afterDelete"
+        :play="play"
+      />
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
           <span>Загрузка...</span>

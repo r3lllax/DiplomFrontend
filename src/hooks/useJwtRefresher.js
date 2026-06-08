@@ -1,118 +1,121 @@
-import { ref, watch, onUnmounted } from 'vue';
-import { parseJwt } from '@/helpers/jwt.js';
-import apiFetch from '@/helpers/apiFetch.js';
+import { ref, watch, onUnmounted } from 'vue'
+import { parseJwt } from '@/helpers/jwt.js'
+import apiFetch from '@/helpers/apiFetch.js'
 
 export default function useJwtRefresher(token, setToken) {
-  const payload = ref(null);
-  const isValid = ref(false);
-  let refreshTimer = null;
-  let isRefreshing = false;
+  const payload = ref(null)
+  const isValid = ref(false)
+  let refreshTimer = null
+  let isRefreshing = false
 
-  const REFRESH_THRESHOLD = 60;
-  const MAX_RETRIES = 2;
-  let retryCount = 0;
+  const REFRESH_THRESHOLD = 60
+  const MAX_RETRIES = 2
+  let retryCount = 0
 
   const validateToken = () => {
     if (!token.value) {
-      payload.value = null;
-      isValid.value = false;
-      return false;
+      payload.value = null
+      isValid.value = false
+      return false
     }
-    const decoded = parseJwt(token.value);
+    const decoded = parseJwt(token.value)
     if (!decoded?.exp) {
-      payload.value = null;
-      isValid.value = false;
-      return false;
+      payload.value = null
+      isValid.value = false
+      return false
     }
-    payload.value = decoded;
-    isValid.value = true;
-    return true;
-  };
+    payload.value = decoded
+    isValid.value = true
+    return true
+  }
 
   const getSecondsUntilRefresh = () => {
-    if (!payload.value?.exp) return 0;
-    const now = Math.floor(Date.now() / 1000);
-    const refreshAt = payload.value.exp - REFRESH_THRESHOLD;
-    return Math.max(0, refreshAt - now);
-  };
+    if (!payload.value?.exp) return 0
+    const now = Math.floor(Date.now() / 1000)
+    const refreshAt = payload.value.exp - REFRESH_THRESHOLD
+    return Math.max(0, refreshAt - now)
+  }
 
   const scheduleRefresh = () => {
-    if (refreshTimer) clearTimeout(refreshTimer);
-    if (!isValid.value) return;
+    if (refreshTimer) clearTimeout(refreshTimer)
+    if (!isValid.value) return
 
-    const seconds = getSecondsUntilRefresh();
+    const seconds = getSecondsUntilRefresh()
     if (seconds <= 0) {
-      refreshToken();
+      refreshToken()
     } else {
       refreshTimer = setTimeout(() => {
-        refreshToken();
-      }, seconds * 1000);
+        refreshToken()
+      }, seconds * 1000)
     }
-  };
+  }
 
   const refreshToken = async () => {
-    if (isRefreshing) return; // уже идёт запрос
-    isRefreshing = true;
+    if (isRefreshing) return
+    isRefreshing = true
 
     try {
-      const response = await apiFetch('GET', '/refresh');
+      const response = await apiFetch('GET', '/refresh')
       if (response?.code === 200 && response.accessToken) {
-        setToken(response.accessToken);
-        retryCount = 0;
+        setToken(response.accessToken)
+        retryCount = 0
       } else {
-        throw new Error('Invalid refresh response');
+        throw new Error('Invalid refresh response')
       }
     } catch (error) {
-      console.error('Refresh failed:', error);
+      console.error('Refresh failed:', error)
       if (retryCount < MAX_RETRIES) {
-        retryCount++;
-        setTimeout(() => {
-          refreshToken();
-        }, 1000 * Math.pow(2, retryCount));
+        retryCount++
+        setTimeout(
+          () => {
+            refreshToken()
+          },
+          1000 * Math.pow(2, retryCount),
+        )
       } else {
-        isValid.value = false;
-        setToken(null);
+        isValid.value = false
+        setToken(null)
       }
     } finally {
-      isRefreshing = false;
+      isRefreshing = false
     }
-  };
+  }
 
   const stopRefresher = () => {
     if (refreshTimer) {
-      clearTimeout(refreshTimer);
-      refreshTimer = null;
+      clearTimeout(refreshTimer)
+      refreshTimer = null
     }
-  };
+  }
 
   watch(
     token,
     (newToken) => {
-      stopRefresher();
+      stopRefresher()
       if (!newToken) {
-        isValid.value = false;
-        payload.value = null;
-        retryCount = 0;
-        return;
+        isValid.value = false
+        payload.value = null
+        retryCount = 0
+        return
       }
-      validateToken();
+      validateToken()
       if (isValid.value) {
-        scheduleRefresh();
+        scheduleRefresh()
       }
     },
-    { immediate: true }
-  );
+    { immediate: true },
+  )
 
   watch(isValid, (valid) => {
-    if (!valid) stopRefresher();
-  });
+    if (!valid) stopRefresher()
+  })
 
   onUnmounted(() => {
-    stopRefresher();
-  });
+    stopRefresher()
+  })
 
   return {
     payload,
     isValid,
-  };
+  }
 }

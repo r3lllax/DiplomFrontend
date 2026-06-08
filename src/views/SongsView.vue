@@ -7,19 +7,19 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
 
 const songs = ref([])
 const options = ref({
-  totalRows:0,
-  isLoading:false,
-  canLoadMore:true,
-  pagination:{
-    currentPage:1,
-    from:0,
-    count:30
-  }
+  totalRows: 0,
+  isLoading: false,
+  canLoadMore: true,
+  pagination: {
+    currentPage: 1,
+    from: 0,
+    count: 30,
+  },
 })
-const { playTrack } = usePlayer();
-const {state} = usePlayer()
+const { playTrack } = usePlayer()
+const { state } = usePlayer()
 function play(track, index) {
-  playTrack(track, index, songs.value);
+  playTrack(track, index, songs.value)
 }
 
 const loadMoreTracks = async () => {
@@ -35,15 +35,20 @@ const loadMoreTracks = async () => {
       songs.value.push(...res.data)
       options.value.totalRows = res.totalRows
       options.value.pagination.from += count
-      options.value.pagination.currentPage ++
+      options.value.pagination.currentPage++
 
       if (res.data.length < count) {
         options.value.canLoadMore = false
         finish()
       } else {
         await nextTick()
-        if (triggerRef.value && isTriggerVisible() && options.value.canLoadMore && !options.value.isLoading) {
-          loadMoreTracks() // рекурсивно грузим следующую страницу
+        if (
+          triggerRef.value &&
+          isTriggerVisible() &&
+          options.value.canLoadMore &&
+          !options.value.isLoading
+        ) {
+          loadMoreTracks()
         }
       }
     } else {
@@ -64,7 +69,7 @@ const { triggerRef, finish } = useInfiniteScroll(loadMoreTracks, {
 function isTriggerVisible() {
   if (!triggerRef.value) return false
   const rect = triggerRef.value.getBoundingClientRect()
-  const buffer = 300 // соответствует rootMargin: '0px 0px 300px 0px'
+  const buffer = 300
   const windowHeight = window.innerHeight
   return rect.top <= windowHeight + buffer && rect.bottom >= -buffer
 }
@@ -74,21 +79,22 @@ onMounted(() => {
   }
 })
 
-
-
-
-watch(songs, (newSongs) => {
-  if (newSongs.length) {
-    state.playlist = newSongs
-  }
-}, { deep: false })
+watch(
+  songs,
+  (newSongs) => {
+    if (newSongs.length) {
+      state.playlist = newSongs
+    }
+  },
+  { deep: false },
+)
 </script>
 
 <template>
   <section class="section">
     <div class="section-header">
       <h2>Все треки</h2>
-      <RouterLink :to="{name:'songCreate'}" class="button">
+      <RouterLink :to="{ name: 'songCreate' }" class="button">
         <svg
           class="ico"
           viewBox="0 0 24 24"
@@ -104,15 +110,13 @@ watch(songs, (newSongs) => {
       </RouterLink>
     </div>
     <div class="card-grid">
-      <SongCard v-for="(song,index) in songs" :play="play" :song="song" :idx="index" />
+      <SongCard v-for="(song, index) in songs" :play="play" :song="song" :idx="index" />
 
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
           <span>Загрузка...</span>
         </div>
       </div>
-
-
     </div>
   </section>
 </template>
