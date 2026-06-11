@@ -217,17 +217,16 @@ const router = createRouter({
 
 const isAuthenticated = () => !!localStorage.getItem('token')
 
-
 router.beforeEach((to, from) => {
-  const { onlyAuthorized, onlyGuest } = to.meta.auth || {}
-  const loggedIn = isAuthenticated()
+  // const { onlyAuthorized, onlyGuest } = to.meta.auth || {}
+  // const loggedIn = isAuthenticated()
 
-  if (onlyAuthorized && !loggedIn) {
-    return { name: 'login', query: { redirect: to.fullPath } }
-  }
-  if (onlyGuest && loggedIn) {
-    return { name: 'home' }
-  }
+  // if (onlyAuthorized && !loggedIn) {
+  //   return { name: 'login', query: { redirect: to.fullPath } }
+  // }
+  // if (onlyGuest && loggedIn) {
+  //   return { name: 'home' }
+  // }
 
   return true
 })

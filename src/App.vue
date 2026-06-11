@@ -1,7 +1,7 @@
 <script setup>
 import Header from '@/components/Header.vue'
 import Footer from '@/components/Footer.vue'
-import { computed, provide, ref } from 'vue'
+import { computed, onMounted, provide, ref } from 'vue'
 import useJwtRefresher from '@/hooks/useJwtRefresher.js'
 import PlayerBar from '@/components/PlayerBar.vue'
 import { useRoute } from 'vue-router'
@@ -43,6 +43,9 @@ const shouldShowPlayer = computed(() => {
   return isAuthenticated && !hiddenRoutes.includes(route.name)
 })
 
+
+onMounted(async ()=>{
+})
 const openPlayer = () => {
   if (!playerState.isVisible) toggleVisibility()
 }

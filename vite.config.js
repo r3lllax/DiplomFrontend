@@ -15,4 +15,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  server: {
+    proxy: {
+      // Все запросы, начинающиеся с /api-genius, пойдут на Genius
+      '/api-genius': {
+        target: 'https://api.genius.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-genius/, '') // Удаляем префикс перед отправкой
+      }
+    }
+  }
 })

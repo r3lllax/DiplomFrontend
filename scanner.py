@@ -15,7 +15,7 @@ except ImportError:
 # Папки, которые нужно полностью исключить из сканирования
 EXCLUDE_DIRS = {
     'node_modules', '.git', 'dist', 'build',
-    '__pycache__', '.idea', '.vscode', 'venv', 'env'
+    '__pycache__', '.idea', '.vscode', 'venv', 'env','assets'
 }
 
 def collect_files(root_dir):

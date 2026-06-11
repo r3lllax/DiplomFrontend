@@ -1,5 +1,5 @@
 <script setup>
-import { inject, onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import apiFetch from '@/helpers/apiFetch.js'
 import config from '@/config.json'
@@ -8,14 +8,19 @@ import { numToWord } from '../helpers/numbers.js'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
 import AddToPlaylistModal from '@/components/AddToPlaylistModal.vue'
+import { loadLyrics, parseLrc } from '@/helpers/songText.js'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 
 const route = useRoute()
 const song = ref()
 const isLoading = ref(false)
-const { state, playTrack } = usePlayer()
+const { state, playTrack,seekToTime } = usePlayer()
 const payload = inject('payload')
-
 const router = useRouter()
+
+const lyricsLoading = ref()
+const lyrics = ref([])
+
 const loadTrack = async () => {
   if (isLoading.value || !route.params.id) return
 
@@ -30,11 +35,9 @@ const loadTrack = async () => {
     router.push({ name: 'notfound' })
   }
 }
-
 function play(track, index) {
   playTrack(track, index, null)
 }
-
 async function toggleLike() {
   if (isLoading.value) return
 
@@ -60,14 +63,35 @@ async function toggleLike() {
 
   isLoading.value = false
 }
-
 const showPlaylistModal = ref(false)
-
 const openPlaylistModal = () => {
   showPlaylistModal.value = true
 }
 const onAddedToPlaylist = () => {}
-onMounted(() => {
+
+watch(song, async () => {
+  if (!song.value) return
+
+  const rawLyrics = await loadLyrics(
+    song.value.author,
+    song.value.name,
+    lyricsLoading
+  )
+
+  lyrics.value = parseLrc(rawLyrics)
+})
+const currentLineIndex = computed(() => {
+  const time = state.currentTime
+
+  for (let i = lyrics.value.length - 1; i >= 0; i--) {
+    if (time >= lyrics.value[i].time) {
+      return i
+    }
+  }
+
+  return -1
+})
+onMounted( () => {
   loadTrack()
 })
 </script>
@@ -161,7 +185,55 @@ onMounted(() => {
       </div>
     </div>
   </section>
+  <section>
+    <h1>Текст песни</h1>
+    <SkeletonCard v-if="lyricsLoading" />
+    <div v-else class="lyrics">
+      <p v-if="song?.id === state.currentTrack?.id"
+        style="cursor: pointer"
+        v-for="(line, index) in lyrics"
+        :key="index"
+        :class="{
+      active: index === currentLineIndex && song?.id === state.currentTrack.id
+    }"
+        @click="seekToTime(line.time)"
+      >
+        {{ line.text }}
+      </p>
+      <p v-else
+         style="cursor: pointer"
+         v-for="(line, index) in lyrics"
+         :class="{
+      active: index === currentLineIndex && song?.id === state.currentTrack.id
+    }"
+      >
+        {{ line.text }}
+      </p>
+    </div>
+  </section>
   <AddToPlaylistModal v-model="showPlaylistModal" :track-id="song?.id" @added="onAddedToPlaylist" />
 </template>
 
-<style scoped></style>
+<style scoped>
+.lyrics {
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+}
+.lyrics::-webkit-scrollbar{
+  visibility: hidden !important;
+}
+
+.lyrics p {
+  opacity: .4;
+  transition: .2s;
+  margin: 8px 0;
+}
+
+.lyrics p.active {
+  opacity: 1;
+  font-weight: 600;
+  transform: scale(1.03) translateX(2%);
+}
+</style>

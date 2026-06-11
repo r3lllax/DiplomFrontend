@@ -202,6 +202,13 @@ function seek(percent) {
   state.currentTime = newTime
   syncLastUpdateTime()
 }
+function seekToTime(time) {
+  if (!state.duration || isNaN(time) || !isFinite(time)) return
+
+  setCurrentTime(time)
+  state.currentTime = time
+  syncLastUpdateTime()
+}
 
 function toggleVisibility() {
   state.isVisible = !state.isVisible
@@ -243,6 +250,7 @@ export function usePlayer() {
     toggleShuffle,
     cycleRepeat,
     seek,
+    seekToTime,
     toggleVisibility,
   }
 }
