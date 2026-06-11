@@ -68,6 +68,15 @@ const openPlaylistModal = () => {
   showPlaylistModal.value = true
 }
 const onAddedToPlaylist = () => {}
+watch(
+  () => route.params.id,
+  (newId) => {
+    if (newId) {
+      loadTrack()
+    }
+  },
+  { immediate: true } // immediate заменяет onMounted и сработает при первой загрузке
+)
 
 watch(song, async () => {
   if (!song.value) return
@@ -209,6 +218,7 @@ onMounted( () => {
       >
         {{ line.text }}
       </p>
+      <p v-if="!lyricsLoading && (lyrics?.length===0  || lyrics===undefined)">Для данного трека не найдено текста.</p>
     </div>
   </section>
   <AddToPlaylistModal v-model="showPlaylistModal" :track-id="song?.id" @added="onAddedToPlaylist" />

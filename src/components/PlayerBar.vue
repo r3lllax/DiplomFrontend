@@ -11,8 +11,8 @@
         "
       />
       <div class="player-meta">
-        <RouterLink
-          :to="{ name: 'song', params: { id: state.currentTrack?.id } }"
+        <RouterLink v-if="state.currentTrack"
+          :to="{ name: 'song', params: { id: state.currentTrack.id } }"
           class="player-track"
           >{{ state.currentTrack.name }}</RouterLink
         >

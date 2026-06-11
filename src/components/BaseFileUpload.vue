@@ -16,8 +16,8 @@
       :for="id"
       class="dropzone"
       :class="{ 'is-dragover': isDragover, 'has-preview': previewUrl }"
-      @dragover.prevent="isDragover = true"
-      @dragleave.prevent="isDragover = false"
+      @dragover.prevent="onDragOver"
+      @dragleave.prevent="onDragLeave"
       @drop.prevent="onDrop"
     >
       <div v-if="previewUrl" class="preview">
@@ -39,60 +39,79 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch } from 'vue';
 
 const props = defineProps({
   modelValue: { type: [File, Array], default: null },
-  label: String,
-  accept: String,
-  multiple: Boolean,
-  error: String,
-  hint: String,
-  id: { type: String, default: () => `file-${Math.random().toString(36).substr(2, 8)}` },
-})
+  accept: { type: String, default: '' },
+  multiple: { type: Boolean, default: false },
+  error: { type: String, default: '' },
+  hint: { type: String, default: '' }
+});
 
-const emit = defineEmits(['update:modelValue'])
-const fileInput = ref(null)
-const isDragover = ref(false)
-const previewUrl = ref('')
+const emit = defineEmits(['update:modelValue']);
 
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val instanceof File) {
-      previewUrl.value = URL.createObjectURL(val)
-    } else if (Array.isArray(val) && val.length) {
-      previewUrl.value = URL.createObjectURL(val[0])
-    } else {
-      if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
-      previewUrl.value = null
-    }
-  },
-  { immediate: true },
-)
+const fileInput = ref(null);
+const isDragover = ref(false);
+const previewUrl = ref('');
 
-const onFileSelect = (e) => {
-  const files = Array.from(e.target.files)
-  emitValue(files)
+watch(() => props.modelValue, (val) => {
+  if (!val) {
+    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
+    previewUrl.value = null;
+  } else if (val instanceof File && !props.multiple) {
+    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
+    previewUrl.value = URL.createObjectURL(val);
+  } else if (Array.isArray(val) && val.length && !previewUrl.value) {
+    // для множественного выбора показываем первый файл как превью (опционально)
+    previewUrl.value = URL.createObjectURL(val[0]);
+  }
+}, { immediate: true });
+
+function browse() {
+  fileInput.value.click();
 }
 
-const onDrop = (e) => {
-  isDragover.value = false
-  const files = Array.from(e.dataTransfer.files)
-  emitValue(files)
+function onFileSelect(e) {
+  const files = Array.from(e.target.files);
+  handleFiles(files);
 }
 
-const emitValue = (files) => {
+function onDrop(e) {
+  isDragover.value = false;
+  const files = Array.from(e.dataTransfer.files);
+  handleFiles(files);
+}
+
+function onDragOver() {
+  isDragover.value = true;
+}
+
+function onDragLeave() {
+  isDragover.value = false;
+}
+
+function handleFiles(files) {
+  if (!files.length) return;
   if (props.multiple) {
-    emit('update:modelValue', files)
+    const current = Array.isArray(props.modelValue) ? props.modelValue : [];
+    emit('update:modelValue', [...current, ...files]);
   } else {
-    emit('update:modelValue', files[0] || null)
+    emit('update:modelValue', files[0]);
   }
 }
 
-const clearFile = () => {
-  emit('update:modelValue', props.multiple ? [] : null)
-  emit('photo-deleted', 'true')
-  if (fileInput.value) fileInput.value.value = ''
+function clearFile() {
+  emit('update:modelValue', null);
+  if (fileInput.value) fileInput.value.value = '';
+}
+
+function removeFile(index) {
+  if (Array.isArray(props.modelValue)) {
+    const newFiles = [...props.modelValue];
+    newFiles.splice(index, 1);
+    emit('update:modelValue', newFiles);
+    if (fileInput.value) fileInput.value.value = '';
+  }
 }
 </script>
