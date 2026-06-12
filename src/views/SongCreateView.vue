@@ -4,6 +4,7 @@ import apiFetch from '@/helpers/apiFetch.js'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import { useRouter } from 'vue-router'
+import { useToast } from '@/hooks/useToast.js'
 const router = useRouter()
 const form = ref({
   form: {
@@ -15,7 +16,7 @@ const form = ref({
   errors: [],
   isLoading: false,
 })
-
+const toast = useToast()
 const create = async () => {
   if (form.value.isLoading) return
   form.value.errors = []
@@ -38,7 +39,7 @@ const create = async () => {
     form.value.errors = res.errors
     return
   }
-
+  toast.success(res.message)
   await router.push({ name: 'songs' })
 }
 </script>
@@ -46,7 +47,7 @@ const create = async () => {
 <template>
   <form class="form" @submit.prevent="create">
     <h2>Загрузка трека</h2>
-    <span class="secondary">Заполните информацию о треке и выберите аудиофайл с обложкой.</span>
+    <span class="secondary">Оригинальное название и автор трека помогут найти текст песни.</span>
 
     <BaseInput
       v-model="form.form.name"

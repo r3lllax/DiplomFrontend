@@ -160,7 +160,8 @@ onMounted(() => {
         Создать плейлист
       </RouterLink>
     </div>
-    <div class="card-grid">
+    <p v-if="playlists?.length===0 && !options.isLoading">У вас нет избранных плейлистов</p>
+    <div v-else class="card-grid">
       <PlaylistCard v-for="(playlist, index) in playlists" :playlist="playlist" :key="index" />
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">

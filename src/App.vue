@@ -6,6 +6,8 @@ import useJwtRefresher from '@/hooks/useJwtRefresher.js'
 import PlayerBar from '@/components/PlayerBar.vue'
 import { useRoute } from 'vue-router'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import ToastContainer from '@/components/ToastContainer.vue'
+import LegalNoticeModal from '@/components/LegalNoticeModal.vue'
 
 const token = ref(localStorage.getItem('token') || '')
 const { state: playerState, toggleVisibility } = usePlayer()
@@ -35,13 +37,14 @@ provide('payload', payload)
 provide('deleteToken', deleteToken)
 
 const route = useRoute()
-const isAuthenticated = token.value?.length > 0
-
-const hiddenRoutes = ['login', 'register']
-
+const isAuthenticated = computed(()=>token.value?.length > 0)
+provide('isAuthenticated', isAuthenticated)
 const shouldShowPlayer = computed(() => {
   return isAuthenticated && !hiddenRoutes.includes(route.name)
 })
+
+const hiddenRoutes = ['login', 'register']
+
 
 
 onMounted(async ()=>{
@@ -78,6 +81,8 @@ const openPlayer = () => {
       <circle cx="18" cy="16" r="3" />
     </svg>
   </button>
+  <ToastContainer />
+  <LegalNoticeModal />
 </template>
 
 <style scoped>

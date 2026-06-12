@@ -7,6 +7,7 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import { useToast } from '@/hooks/useToast.js'
 const router = useRouter()
 const route = useRoute()
 const { state, next } = usePlayer()
@@ -16,6 +17,7 @@ const form = ref({
   errors: {},
   isLoading: false,
 })
+const toast = useToast()
 
 const loadTrack = async () => {
   form.value.isLoading = true
@@ -24,7 +26,8 @@ const loadTrack = async () => {
     form.value.song = res.songInfo
     form.value.song.originalIsAvailable = res.songInfo.isAvailable
     if (payload.value?.userID !== form.value.song?.userInfo?.id) {
-      router.push({ name: 'forbidden' })
+      toast.warning('Ошибка доступа к треку.')
+      await router.push({ name: 'forbidden' })
     }
   }
   form.value.isLoading = false
@@ -54,6 +57,7 @@ const save = async () => {
 
   if (res.errors) {
     form.value.errors = res.errors
+    toast.error('Ошибка валидации.')
     return
   }
   if (form.value.song.originalIsAvailable !== form.value.song.isAvailable) {
@@ -62,10 +66,10 @@ const save = async () => {
       `/songs/${route.params.id}/set-available/${form.value.song.isAvailable.toString()}`,
     )
   }
+  toast.success('Трек успешно изменен.')
 
-  router.push({ name: 'songs', params: { id: form.value.song.id } })
+  await router.back()
 }
-
 const deleteSong = async () => {
   const res = await apiFetch('DELETE', `/songs/${route.params.id}`)
   if (res.ok) {
@@ -74,9 +78,11 @@ const deleteSong = async () => {
     }
     state.playlist = state.playlist.filter((track) => track.id !== route.params.id)
     state.originalPlaylist = state.originalPlaylist.filter((track) => track.id !== route.params.id)
+    toast.success('Трек успешно удален.')
 
-    router.push({ name: 'songs' })
+    await router.push({ name: 'songs' })
   }
+  toast.warning(`Ошибка удаления трека${res.message?`:`+res.message+'.':'.'}.`)
 }
 
 onMounted(() => {

@@ -104,6 +104,7 @@ import { computed, ref } from 'vue'
 import { usePlayer } from '@/hooks/usePlayer'
 import config from '@/config.json'
 import apiFetch from '@/helpers/apiFetch.js'
+import { useToast } from '@/hooks/useToast.js'
 
 const {
   state,
@@ -123,7 +124,7 @@ const coverUrl = computed(() => {
     return config.storageHost + state.currentTrack.userInfo.photo_file
   return `${config.storageHost}${state.currentTrack.volume_path}`
 })
-
+const toast = useToast()
 const isLoading = ref(false)
 async function toggleLike() {
   if (isLoading.value) return
@@ -134,11 +135,15 @@ async function toggleLike() {
     res = await apiFetch('POST', `/songs/${state.currentTrack.id}/unlike`)
     if (res.ok) {
       state.currentTrack.is_liked = false
+      toast.info('Удалено из любимых')
+
     }
   } else {
     res = await apiFetch('POST', `/songs/${state.currentTrack.id}/like`)
     if (res.ok) {
       state.currentTrack.is_liked = true
+      toast.info('Добавлено в любимое')
+
     }
   }
 

@@ -5,6 +5,7 @@ import PlayingWaves from '@/components/PlayingWaves.vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { ref } from 'vue'
 import AddToPlaylistModal from '@/components/AddToPlaylistModal.vue'
+import { useToast } from '@/hooks/useToast.js'
 const props = defineProps({
   song: {
     type: Object,
@@ -19,8 +20,8 @@ const props = defineProps({
 })
 
 const isLoading = ref(false)
-const { state } = usePlayer()
-
+const { state,togglePlay } = usePlayer()
+const toast = useToast()
 async function toggleLike() {
   if (isLoading.value) return
 
@@ -33,6 +34,9 @@ async function toggleLike() {
       if (state.currentTrack?.id === props.song?.id) {
         state.currentTrack.is_liked = false
       }
+      toast.info('Удалено из любимых')
+
+
     }
   } else {
     res = await apiFetch('POST', `/songs/${props.song.id}/like`)
@@ -41,6 +45,8 @@ async function toggleLike() {
       if (state.currentTrack?.id === props.song?.id) {
         state.currentTrack.is_liked = true
       }
+      toast.info('Добавлено в любимое')
+
     }
   }
 
@@ -76,14 +82,22 @@ const onAddedToPlaylist = ({ playlist, trackId }) => {
     <span class="card-sub">{{ song.author }}</span>
     <!--      Проверка при нажатии что трек уже играет-->
 
-    <span class="play-overlay" style="cursor: pointer" @click.prevent="play(song, idx)">
+    <span v-if="state.isPlaying && state.currentTrack?.id === song?.id" class="play-overlay" style="cursor: pointer" >
       <PlayingWaves
         :count="3"
         high="-5px"
         :color="'#fff'"
-        v-if="state.currentTrack?.id === song?.id"
+
       />
-      <svg v-else class="ico" viewBox="0 0 24 24" fill="currentColor">
+
+    </span>
+    <span v-else-if="state.currentTrack?.id === song?.id" class="play-overlay" style="cursor: pointer" @click.prevent="togglePlay">
+      <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+    </span>
+    <span v-else class="play-overlay" style="cursor: pointer" @click.prevent="play(song, idx)">
+      <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
         <path d="M8 5v14l11-7z" />
       </svg>
     </span>

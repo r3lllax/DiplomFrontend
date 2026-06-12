@@ -43,7 +43,8 @@ const loadTracks = async () => {
     myTracks.value = res.statistics
   }
 }
-
+const playlistsEmpty = computed(()=>playlists.value?.length==0)
+const songsEmpty = computed(()=>myTracks.value?.length==0)
 const loadUserInfo = async ()=>{
   let userID = 0
   if (route.name==="profile"){
@@ -139,8 +140,11 @@ onMounted(()=>{
       <h2>Мои плейлисты</h2>
       <RouterLink :to="{ name: 'playlistCreate' }" class="link-more">+ Создать</RouterLink>
     </div>
-    <div class="card-grid">
+    <div v-if="!playlistsEmpty" class="card-grid">
       <PlaylistCard v-for="(playlist, index) in playlists" :playlist="playlist" :key="index" />
+    </div>
+    <div v-else style="text-align: center">
+      <p>У вас пока нет добавленных плейлистов</p>
     </div>
   </section>
 
@@ -149,13 +153,17 @@ onMounted(()=>{
       <h2>Мои треки</h2>
       <RouterLink :to="{ name: 'myTracks' }" class="link-more">Все →</RouterLink>
     </div>
-    <div class="track-list">
+
+    <div v-if="!songsEmpty" class="track-list">
       <div class="track-list-head">
         <span class="num">#</span>
         <span>Название</span>
         <span class="col-listens">Прослушиваний</span>
       </div>
       <SongRow v-for="(song, index) in myTracks" :song="song" :index="index" :key="index" />
+    </div>
+    <div v-else  style="text-align: center">
+      <p>У вас пока нет треков</p>
     </div>
   </section>
 </template>

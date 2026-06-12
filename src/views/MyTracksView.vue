@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
 import SongRow from '@/components/SongRow.vue'
@@ -94,6 +94,7 @@ function openDeleteModal(songID) {
   songToDelete.value = songID
   showDeleteConfirm.value = true
 }
+const isEmpty = computed(()=>songs.value?.length === 0 && !options.value.isLoading)
 
 const deleteTrack = async () => {
   const res = await apiFetch('DELETE', `/songs/${songToDelete.value}`)
@@ -221,6 +222,7 @@ onMounted(() => {
       @confirm="deleteTrack"
     />
   </section>
+
 </template>
 
 <style scoped>

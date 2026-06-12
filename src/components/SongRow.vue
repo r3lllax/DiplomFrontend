@@ -48,8 +48,8 @@ const deleteFromPlaylist = async () => {
 </script>
 
 <template>
-  <div class="track-row">
-    <span v-if="state.currentTrack?.id === song?.id" class="num">
+  <div class="track-row" :class="{'private_song':!song.isAvailable}">
+    <span v-if="state.currentTrack?.id === song?.id && state.isPlaying" class="num">
       <PlayingWaves :count="3" high="-7px" gap="3px" color="black" />
     </span>
 
@@ -122,4 +122,8 @@ const deleteFromPlaylist = async () => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.private_song{
+  background-color: #d6b57f;
+}
+</style>

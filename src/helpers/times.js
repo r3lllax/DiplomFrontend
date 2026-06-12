@@ -15,11 +15,14 @@ export function secondsToHms(totalSeconds, pocket = false) {
   const secondsWord = numToWord(seconds, ['секунда', 'секунды', 'секунд'])
   let str
   if (pocket) {
-    str = `${hours > 0 ? hours + 'ч' : ''} ${minutes > 0 ? minutes + 'м' : ''}`
-  } else {
+    str = `${hours > 0 ? hours + 'ч' : ''} ${minutes > 0 ? minutes + 'м' : ''} ${seconds > 0 ? seconds + 'с' : '0'}`
+  }
+  else {
     str = `${hours > 0 ? hours + ' ' + hoursWord : ''} ${minutes > 0 && hours === 0 ? minutes + ' ' + minutesWord : ''} ${seconds} ${secondsWord}`
   }
-
+  if (isNaN(seconds)) {
+    str = 'Нет продолжительности'
+  }
   return str
 }
 export function secondsToMS(totalSeconds) {

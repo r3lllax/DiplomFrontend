@@ -1,16 +1,11 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { secondsToHms, secondsToMS } from '../helpers/times.js'
 import config from '@/config.json'
 import SongRow from '@/components/SongRow.vue'
 const userStats = ref({
-  general: {
-    likesCount: 0,
-    listenSongsCount: 0,
-    totalListenTime: 0,
-    userSongsLikes: 0,
-  },
+  general: {},
   songs: [],
   mySongs: [],
   isLoading: false,
@@ -24,7 +19,8 @@ const LoadGeneralStats = async () => {
     userStats.value.general = res
   }
 }
-
+const isEmpty = computed(()=>userStats.value.general.listenSongsCount?.length == 0)
+const isEmptyMySongs = computed(()=>userStats.value.mySongs === undefined && !userStats.value.isLoading)
 const LoadSongsStats = async (val) => {
   const res = await apiFetch(
     'GET',
@@ -59,7 +55,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="section">
+  <section v-if="!isEmpty" class="section">
     <div class="section-header">
       <h2>Ваша статистика</h2>
       <span class="muted">Обновлено только что</span>
@@ -83,8 +79,10 @@ onMounted(async () => {
       </div>
     </div>
   </section>
-
-  <section class="section">
+  <section v-else class="section" style="text-align: center">
+    <h2>У вас пока нет собранной статистики</h2>
+  </section>
+  <section v-if="!isEmpty" class="section">
     <div class="section-header">
       <h2>Что вы слушали</h2>
       <RouterLink :to="{ name: 'favorites' }" class="link-more">Любимое →</RouterLink>
@@ -108,7 +106,7 @@ onMounted(async () => {
     </div>
   </section>
 
-  <section class="section">
+  <section v-if="!isEmptyMySongs" class="section">
     <div class="section-header">
       <h2>Слушают ваши треки</h2>
       <RouterLink :to="{ name: 'myTracks' }" class="link-more">Все мои треки →</RouterLink>
@@ -126,6 +124,9 @@ onMounted(async () => {
         :song="song"
       />
     </div>
+  </section>
+  <section v-else class="section" style="text-align: center">
+    <h2>У вас пока нет статистики по загруженным трекам</h2>
   </section>
 </template>
 

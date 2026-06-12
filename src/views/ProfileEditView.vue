@@ -7,6 +7,7 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import { useRouter } from 'vue-router'
+import { useToast } from '@/hooks/useToast.js'
 const router = useRouter()
 const payload = inject('payload')
 const form = ref({
@@ -21,7 +22,7 @@ const form = ref({
   errors:{},
   isLoading:false
 })
-
+const toast = useToast()
 const loadUserInfo = async ()=>{
   form.value.isLoading = true
   const res = await apiFetch("GET",`/users/${payload.value.userID}`)
@@ -63,6 +64,7 @@ const edit = async () => {
   if (form.value.originalUser.is_private !==  form.value.user.is_private) {
     const res = await apiFetch("PATCH",`/users/set-private?status=${form.value.user.is_private}`)
   }
+  toast.success('Профиль успешно изменен.')
   await router.push({name: 'profile'})
 }
 

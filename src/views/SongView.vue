@@ -9,18 +9,19 @@ import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
 import AddToPlaylistModal from '@/components/AddToPlaylistModal.vue'
 import { loadLyrics, parseLrc } from '@/helpers/songText.js'
-import SkeletonCard from '@/components/SkeletonCard.vue'
+import SkeletonCard from '@/components/SkeletonText.vue'
+import { useToast } from '@/hooks/useToast.js'
 
 const route = useRoute()
 const song = ref()
 const isLoading = ref(false)
-const { state, playTrack,seekToTime } = usePlayer()
+const { state, playTrack,seekToTime,togglePlay } = usePlayer()
 const payload = inject('payload')
 const router = useRouter()
 
 const lyricsLoading = ref()
 const lyrics = ref([])
-
+const toast = useToast()
 const loadTrack = async () => {
   if (isLoading.value || !route.params.id) return
 
@@ -47,17 +48,21 @@ async function toggleLike() {
     res = await apiFetch('POST', `/songs/${song.value.id}/unlike`)
     if (res.ok) {
       song.value.is_liked = false
-      if (state.currentTrack.id === song.value.id) {
+      if (state.currentTrack?.id === song.value.id) {
         state.currentTrack.is_liked = false
       }
+      toast.info('Удалено из любимых')
+
     }
   } else {
     res = await apiFetch('POST', `/songs/${song.value.id}/like`)
     if (res.ok) {
       song.value.is_liked = true
-      if (state.currentTrack.id === song.value.id) {
+      if (state.currentTrack?.id === song.value.id) {
         state.currentTrack.is_liked = true
       }
+      toast.info('Добавлено в любимые')
+
     }
   }
 
@@ -75,7 +80,7 @@ watch(
       loadTrack()
     }
   },
-  { immediate: true } // immediate заменяет onMounted и сработает при первой загрузке
+  { immediate: true }
 )
 
 watch(song, async () => {
@@ -121,9 +126,7 @@ onMounted( () => {
       <span class="type">Трек</span>
       <h1 class="title">{{ song.name }}</h1>
       <div class="meta-row">
-        <span
-          >Автор: <strong>{{ song.author }}</strong></span
-        >
+        <span>Автор:</span><RouterLink :to="{name:'songs',query:{search:song.author}}" > <strong>{{ song.author }}</strong></RouterLink>
         <span>·</span>
         <span>{{ secondsToHms(song.duration) }}</span>
         <span>·</span>
@@ -133,8 +136,11 @@ onMounted( () => {
         >
       </div>
       <div class="entity-actions">
+        <button v-if="state.isPlaying && state.currentTrack?.id === song.id" type="button" class="button" @click="togglePlay">
+          <PlayingWaves />
+        </button>
         <button
-          v-if="state.currentTrack?.id !== song.id"
+          v-else-if="state.currentTrack?.id !== song.id"
           type="button"
           class="button"
           @click="play(song, 0)"
@@ -142,8 +148,14 @@ onMounted( () => {
           <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
           Слушать
         </button>
-        <button v-else type="button" class="button" @click="play(song.value, 0)">
-          <PlayingWaves />
+        <button
+          v-else
+          type="button"
+          class="button"
+          @click="togglePlay()"
+        >
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          Слушать
         </button>
         <button type="button" class="button-secondary" @click="toggleLike">
           <svg v-if="!song.is_liked" class="ico" viewBox="0 0 24 24" fill="currentColor">

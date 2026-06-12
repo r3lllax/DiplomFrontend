@@ -1,5 +1,5 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { inject, nextTick, ref } from 'vue'
 import BaseInput from '@/components/BaseInput.vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { useRouter } from 'vue-router'
@@ -33,6 +33,8 @@ const login = async () => {
     form.value.errors['email'] = res?.message
     form.value.errors['password'] = res?.message
   }
+  await nextTick();
+  await router.push({ name: 'home' })
 }
 </script>
 

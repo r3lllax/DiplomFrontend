@@ -6,6 +6,7 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import config from '@/config.json'
+import { useToast } from '@/hooks/useToast.js'
 const route = useRoute()
 const router = useRouter()
 const payload = inject('payload')
@@ -20,7 +21,7 @@ const form = ref({
   errors: [],
   isLoading: false,
 })
-
+const toast = useToast()
 const loadPlaylistInfo = async () => {
   const res = await apiFetch('GET', `/playlists/${route.params.id}`)
   if (res.ok) {
@@ -64,7 +65,7 @@ const edit = async () => {
       `/playlists/${form.value.playlist.id}/set-private?status=${form.value.playlist.is_private}`,
     )
   }
-
+  toast.success('Плейлист изменен')
   await router.push({ name: 'playlist', params: { id: form.value.playlist.id } })
 }
 
@@ -73,7 +74,8 @@ const deletePlaylist = async () => {
     'DELETE',
     `/playlists/${form.value.playlist.id ? form.value.playlist.id : route.params.id}`,
   )
-  router.push({ name: 'playlists' })
+  toast.success('Плейлист удален')
+  await router.push({ name: 'playlists' })
 }
 
 onMounted(() => {

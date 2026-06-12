@@ -193,7 +193,8 @@ onMounted(async () => {
       <h2>Недавно прослушанные</h2>
       <RouterLink :to="{ name: 'statistics' }" class="link-more">Статистика →</RouterLink>
     </div>
-    <div class="track-list">
+    <p v-if="recentlyTracks === undefined">У вас пока нет истории прослушивания</p>
+    <div v-else class="track-list">
       <div class="track-list-head">
         <span class="num">#</span>
         <span>Название</span>

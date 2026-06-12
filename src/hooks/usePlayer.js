@@ -2,6 +2,8 @@ import { reactive, ref, computed, watch, readonly } from 'vue'
 import { useAudio } from './useAudio'
 import config from '@/config.json'
 import apiFetch from '@/helpers/apiFetch.js'
+const savedRepeatMode = localStorage.getItem('player_repeat_mode') || 'none';
+const savedShuffle = localStorage.getItem('player_shuffle') === 'true';
 
 const state = reactive({
   currentTrack: null, // объект трека (ваш формат)
@@ -9,8 +11,8 @@ const state = reactive({
   currentIndex: -1,
   isPlaying: false,
   volume: 0.8,
-  repeatMode: 'none', // 'none', 'one', 'all'
-  shuffleEnabled: false,
+  repeatMode: savedRepeatMode, // 'none', 'one', 'all'
+  shuffleEnabled: savedShuffle,
   currentTime: 0,
   duration: 0,
   isVisible: true, // ручное скрытие плеера
@@ -72,7 +74,23 @@ function checkHalfAndSend() {
     sendStatistic()
   }
 }
-
+function resetPlayer() {
+  if (state.isPlaying) {
+    pause();
+    state.isPlaying = false;
+  }
+  state.currentTrack = null;
+  state.playlist = [];
+  state.originalPlaylist = [];
+  state.currentIndex = -1;
+  state.currentTime = 0;
+  state.duration = 0;
+  state.statisticSent = false;
+  state.listenedSeconds = 0;
+  state.isVisible = true;
+  audio.src = '';
+  resetStatisticFlag()
+}
 function resetStatisticFlag() {
   state.statisticSent = false
   state.listenedSeconds = 0
@@ -232,11 +250,16 @@ onEnded(() => {
   }
 })
 
-// Восстановление громкости из localStorage
 const savedVolume = localStorage.getItem('player_volume')
 if (savedVolume !== null) setVolumeLevel(parseFloat(savedVolume))
-// TODO: сохранять состояние зацикленности (один трек, плейлиста или отключено)
-// Экспортируем состояние (только для чтения наружу, но методы меняют)
+
+watch(() => state.repeatMode, (val) => {
+  localStorage.setItem('player_repeat_mode', val);
+});
+watch(() => state.shuffleEnabled, (val) => {
+  localStorage.setItem('player_shuffle', val);
+});
+
 export function usePlayer() {
   return {
     state: state,
@@ -252,5 +275,6 @@ export function usePlayer() {
     seek,
     seekToTime,
     toggleVisibility,
+    resetPlayer
   }
 }

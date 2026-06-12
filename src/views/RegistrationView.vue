@@ -3,7 +3,9 @@ import BaseInput from '@/components/BaseInput.vue'
 import { ref } from 'vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import apiFetch from '@/helpers/apiFetch.js'
-import router from '@/router/index.js'
+import { useToast } from '@/hooks/useToast.js'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const form = ref({
   form: {
     name: '',
@@ -15,7 +17,7 @@ const form = ref({
   errors: [],
   isLoading: false,
 })
-
+const toast = useToast()
 const registration = async () => {
   if (form.value.isLoading) return
 
@@ -36,6 +38,7 @@ const registration = async () => {
     form.value.errors = res.errors
     return
   }
+  toast.success('Успешная регистрация');
   await router.push({ name: 'login' })
 }
 </script>

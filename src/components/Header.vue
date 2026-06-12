@@ -4,19 +4,23 @@ import apiFetch from '@/helpers/apiFetch.js'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
 import { useRouter } from 'vue-router'
+import { useToast } from '@/hooks/useToast.js'
 const getToken = inject('getToken')
 const deleteToken = inject('deleteToken')
 const router = useRouter()
+const {resetPlayer} = usePlayer()
+const toast = useToast()
 const logout = async () => {
   const res = await apiFetch('GET', '/logout')
   if (res === null) {
     deleteToken()
     await router.push({ name: 'login' })
+    resetPlayer()
   }
-  //   TODO: toast
+  toast.info('Вы вышли из аккаунта.')
 }
 const screenWidth = ref(window.innerWidth)
-
+const isAuth = inject('isAuthenticated')
 const { state: playerState, toggleVisibility } = usePlayer()
 </script>
 
@@ -24,11 +28,11 @@ const { state: playerState, toggleVisibility } = usePlayer()
   <header>
     <div class="header-inner">
       <nav class="header-menu">
-        <RouterLink :to="{ name: 'home' }" class="header-menu_link">Главная</RouterLink>
-        <RouterLink :to="{ name: 'songs' }" class="header-menu_link">Треки</RouterLink>
-        <RouterLink :to="{ name: 'playlists' }" class="header-menu_link">Плейлисты</RouterLink>
-        <RouterLink :to="{ name: 'favorites' }" class="header-menu_link">Любимое</RouterLink>
-        <RouterLink :to="{ name: 'statistics' }" class="header-menu_link">Статистика</RouterLink>
+        <RouterLink v-if="isAuth" :to="{ name: 'home' }" class="header-menu_link">Главная</RouterLink>
+        <RouterLink v-if="isAuth" :to="{ name: 'songs' }" class="header-menu_link">Треки</RouterLink>
+        <RouterLink v-if="isAuth" :to="{ name: 'playlists' }" class="header-menu_link">Плейлисты</RouterLink>
+        <RouterLink v-if="isAuth" :to="{ name: 'favorites' }" class="header-menu_link">Любимое</RouterLink>
+        <RouterLink v-if="isAuth" :to="{ name: 'statistics' }" class="header-menu_link">Статистика</RouterLink>
         <RouterLink
           v-if="getToken()?.length !== 0"
           :to="{ name: 'profile' }"

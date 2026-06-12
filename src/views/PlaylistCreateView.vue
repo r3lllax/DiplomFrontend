@@ -5,7 +5,8 @@ import apiFetch from '@/helpers/apiFetch.js'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
-
+import { useToast } from '@/hooks/useToast.js'
+const toast = useToast()
 const router = useRouter()
 const form = ref({
   form: {
@@ -41,7 +42,7 @@ const create = async () => {
     form.value.errors = res.errors
     return
   }
-
+  toast.success('Плейлист создан')
   await router.push({ name: 'playlists' })
 }
 </script>
