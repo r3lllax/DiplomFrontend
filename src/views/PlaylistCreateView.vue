@@ -48,7 +48,6 @@ const create = async () => {
 </script>
 
 <template>
-  {{ form.form.description }}
   <form class="form" @submit.prevent="create">
     <h2>Создание плейлиста</h2>
     <span class="secondary">Дайте плейлисту имя и обложку. Треки можно добавить позже.</span>

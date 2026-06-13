@@ -85,7 +85,7 @@ onMounted(() => {
 
 <template>
   <form class="form" @submit.prevent="edit">
-    <h2>Создание плейлиста</h2>
+    <h2>Редактирование плейлиста</h2>
     <span class="secondary">Дайте плейлисту имя и обложку. Треки можно добавить позже.</span>
 
     <BaseInput
