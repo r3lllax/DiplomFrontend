@@ -5,22 +5,8 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@/hooks/useToast.js'
+import AppLoader from '@/components/AppLoader.vue'
 const router = useRouter()
-async function checkTaskOnce(taskId, delayMs = 5000) {
-  await new Promise(resolve => setTimeout(resolve, delayMs));
-  try {
-    const res = await apiFetch('GET',`/tasks/${taskId}`)
-    if (res.status === 'completed') {
-      toast.success('Трек успешно загружен! Обновите страницу');
-    } else if (res.status === 'failed') {
-      toast.error('Ошибка загрузки: ' + (res.message || 'неизвестная ошибка'), 'error');
-    } else {
-      toast.warning('Обработка ещё не завершена. Пожалуйста, обновите страницу позже.');
-    }
-  } catch (err) {
-    console.error('Ошибка проверки статуса:', err);
-  }
-}
 const form = ref({
   form: {
     name: '',
@@ -54,12 +40,8 @@ const create = async () => {
     form.value.errors = res.errors
     return
   }
-  if (res.code === 202) {
-    const { task_id, message } = res
-    toast.success(message);
-    checkTaskOnce(task_id, 5000);
-  }
-  await router.push({ name: 'songs' })
+  toast.success(res.message)
+  router.push({ name: 'songs' })
 }
 </script>
 
@@ -117,21 +99,25 @@ const create = async () => {
     </BaseFileUpload>
 
     <div class="form-buttons">
-      <button class="button" type="submit">
-        <svg
-          class="ico"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-          <polyline points="17 8 12 3 7 8" />
-          <line x1="12" y1="3" x2="12" y2="15" />
-        </svg>
-        Загрузить
+
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Загрузить
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
       </button>
       <button @click.prevent="router.back()" class="button-secondary">Отмена</button>
     </div>

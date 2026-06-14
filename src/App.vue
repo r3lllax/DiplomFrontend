@@ -37,8 +37,10 @@ provide('payload', payload)
 provide('deleteToken', deleteToken)
 
 const route = useRoute()
-const isAuthenticated = computed(()=>token.value?.length > 0)
+const isAuthenticated = computed(()=>!!token.value)
+
 provide('isAuthenticated', isAuthenticated)
+
 const shouldShowPlayer = computed(() => {
   return isAuthenticated && !hiddenRoutes.includes(route.name)
 })

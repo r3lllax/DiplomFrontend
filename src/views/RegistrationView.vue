@@ -5,6 +5,7 @@ import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { useToast } from '@/hooks/useToast.js'
 import { useRouter } from 'vue-router'
+import AppLoader from '@/components/AppLoader.vue'
 const router = useRouter()
 const form = ref({
   form: {
@@ -39,7 +40,7 @@ const registration = async () => {
     return
   }
   toast.success('Успешная регистрация');
-  await router.push({ name: 'login' })
+  router.push({ name: 'login' })
 }
 </script>
 
@@ -84,10 +85,15 @@ const registration = async () => {
       <span>перетащите файл сюда</span>
     </BaseFileUpload>
     <div class="form-buttons">
-      <button class="button" type="submit">Зарегистрироваться</button>
-      <RouterLink :to="{ name: 'login' }" class="button-secondary"
-        >У меня уже есть аккаунт</RouterLink
-      >
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Войти
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
+      <RouterLink :to="{ name: 'login' }" class="button-secondary">
+        У меня уже есть аккаунт
+      </RouterLink>
     </div>
   </form>
 </template>

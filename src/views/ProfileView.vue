@@ -7,15 +7,19 @@ import { formatContrastSince, secondsToHms } from '@/helpers/times.js'
 import config from '@/config.json'
 import PlaylistCard from '@/components/PlaylistCard.vue'
 import SongRow from '@/components/SongRow.vue'
+import AppLoader from '@/components/AppLoader.vue'
 
 const payload = inject("payload")
 const route = useRoute()
 const userInfo = ref({})
 const playlists = ref([])
 const myTracks = ref([])
-const isLoading = ref(false)
+const UserInfoIsLoading = ref(false)
+const PlaylistsIsLoading = ref(false)
+const TracksIsLoading = ref(false)
+
 const loadPlaylists = async () => {
-  isLoading.value = true
+  PlaylistsIsLoading.value = true
   let userID = 0
   if (route.name==="profile"){
     userID = payload.value.userID
@@ -26,19 +30,20 @@ const loadPlaylists = async () => {
       'GET',
       `/users/${userID}/playlists?count=5`,
     )
-  isLoading.value = false
+  PlaylistsIsLoading.value = false
 
     if (res.playlists?.length) {
       playlists.value = res.playlists
     }
 
 }
-
 const loadTracks = async () => {
+  TracksIsLoading.value = true
   const res = await apiFetch(
     'GET',
     `/users/my-tracks/listen-statistics?count=5`,
   )
+  TracksIsLoading.value = false
   if (res.ok && res.statistics?.length > 0) {
     myTracks.value = res.statistics
   }
@@ -52,7 +57,9 @@ const loadUserInfo = async ()=>{
   }else {
     userID = route.params.id
   }
+  UserInfoIsLoading.value = true
   const res = await apiFetch("GET",`/users/${userID}`)
+  UserInfoIsLoading.value = false
   if (res.ok) {
     userInfo.value = res
   }
@@ -114,7 +121,7 @@ onMounted(()=>{
     </div>
   </section>
 
-  <section v-if="userInfo?.id === payload.userID" class="section">
+  <section v-if="userInfo?.id === payload.userID && !UserInfoIsLoading" class="section">
     <div class="stat-grid">
       <div class="stat-card">
         <span class="label">Прослушиваний</span>
@@ -135,7 +142,7 @@ onMounted(()=>{
     </div>
   </section>
 
-  <section v-if="userInfo?.id === payload.userID" class="section">
+  <section v-if="userInfo?.id === payload.userID && !PlaylistsIsLoading" class="section">
     <div class="section-header">
       <h2>Мои плейлисты</h2>
       <RouterLink :to="{ name: 'playlistCreate' }" class="link-more">+ Создать</RouterLink>
@@ -148,7 +155,7 @@ onMounted(()=>{
     </div>
   </section>
 
-  <section v-if="userInfo?.id === payload.userID" class="section">
+  <section v-if="userInfo?.id === payload.userID && !TracksIsLoading" class="section">
     <div class="section-header">
       <h2>Мои треки</h2>
       <RouterLink :to="{ name: 'myTracks' }" class="link-more">Все →</RouterLink>
@@ -166,6 +173,9 @@ onMounted(()=>{
       <p>У вас пока нет треков</p>
     </div>
   </section>
+
+  <AppLoader :visible="UserInfoIsLoading || PlaylistsIsLoading || TracksIsLoading" overlay type="wave" text="Загрузка..." />
+
 </template>
 
 <style scoped></style>

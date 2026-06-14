@@ -6,6 +6,7 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import { useToast } from '@/hooks/useToast.js'
+import AppLoader from '@/components/AppLoader.vue'
 const toast = useToast()
 const router = useRouter()
 const form = ref({
@@ -43,7 +44,7 @@ const create = async () => {
     return
   }
   toast.success('Плейлист создан')
-  await router.push({ name: 'playlists' })
+  router.push({ name: 'playlists' })
 }
 </script>
 
@@ -91,7 +92,12 @@ const create = async () => {
     />
 
     <div class="form-buttons">
-      <button class="button" type="submit">Сохранить</button>
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Сохранить
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
       <button @click.prevent="router.back()" class="button-secondary">Отмена</button>
     </div>
   </form>

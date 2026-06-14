@@ -7,6 +7,7 @@ import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import config from '@/config.json'
 import { useToast } from '@/hooks/useToast.js'
+import AppLoader from '@/components/AppLoader.vue'
 const route = useRoute()
 const router = useRouter()
 const payload = inject('payload')
@@ -21,18 +22,22 @@ const form = ref({
   errors: [],
   isLoading: false,
 })
+const PlaylistIsLoading = ref(false)
 const toast = useToast()
+const DeleteIsLoading = ref(false)
 const loadPlaylistInfo = async () => {
+  PlaylistIsLoading.value = true
   const res = await apiFetch('GET', `/playlists/${route.params.id}`)
+  PlaylistIsLoading.value = false
   if (res.ok) {
     form.value.playlist = res.playlist_info
     form.value.originalPrivate = form.value.playlist.is_private
     return
   }
   if (res.code === 404) {
-    await router.push({ name: 'notfound' })
+    router.push({ name: 'notfound' })
   } else if (form.value.playlist.userInfo.id !== payload.userID) {
-    await router.push({ name: 'forbidden' })
+    router.push({ name: 'forbidden' })
   }
 }
 const edit = async () => {
@@ -66,16 +71,20 @@ const edit = async () => {
     )
   }
   toast.success('Плейлист изменен')
-  await router.push({ name: 'playlist', params: { id: form.value.playlist.id } })
+  router.push({ name: 'playlist', params: { id: form.value.playlist.id } })
 }
 
 const deletePlaylist = async () => {
+  if  (DeleteIsLoading.value) return
+
+  DeleteIsLoading.value = true
   const res = await apiFetch(
     'DELETE',
     `/playlists/${form.value.playlist.id ? form.value.playlist.id : route.params.id}`,
   )
+  DeleteIsLoading.value = false
   toast.success('Плейлист удален')
-  await router.push({ name: 'playlists' })
+  router.push({ name: 'playlists' })
 }
 
 onMounted(() => {
@@ -84,8 +93,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <form class="form" @submit.prevent="edit">
-    <h2>Редактирование плейлиста</h2>
+  <AppLoader :visible="PlaylistIsLoading" overlay type="wave" text="Загрузка..." />
+
+  <form v-if="!PlaylistIsLoading" class="form" @submit.prevent="edit">
+    <h2>Создание плейлиста</h2>
     <span class="secondary">Дайте плейлисту имя и обложку. Треки можно добавить позже.</span>
 
     <BaseInput
@@ -148,7 +159,12 @@ onMounted(() => {
     />
 
     <div class="form-buttons">
-      <button class="button" type="submit">Сохранить</button>
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Сохранить
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
       <RouterLink :to="{ name: 'playlists' }" class="button-secondary">Отмена</RouterLink>
     </div>
   </form>
@@ -157,23 +173,27 @@ onMounted(() => {
     <h2 style="color: var(--like)">Удалить плейлист</h2>
     <span class="secondary">Действие нельзя отменить. Сами треки останутся в каталоге.</span>
     <div class="form-buttons">
-      <button type="submit" class="button-danger">
-        <svg
-          class="ico"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="3 6 5 6 21 6" />
-          <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
-          <path d="M10 11v6M14 11v6" />
-        </svg>
-        Удалить плейлист
+
+      <button class="button-danger" type="submit" :disabled="form.isLoading" @click.prevent="deletePlaylist">
+        <template v-if="!DeleteIsLoading">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
+          Удалить плейлист
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
       </button>
-      <button @click.prevent="router.back()" class="button-secondary">Отмена</button>
+      <button :disabled="DeleteIsLoading" @click.prevent="router.back()" class="button-secondary">Отмена</button>
     </div>
   </form>
 </template>

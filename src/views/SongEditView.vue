@@ -8,6 +8,7 @@ import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import { useToast } from '@/hooks/useToast.js'
+import AppLoader from '@/components/AppLoader.vue'
 const router = useRouter()
 const route = useRoute()
 const { state, next } = usePlayer()
@@ -17,34 +18,21 @@ const form = ref({
   errors: {},
   isLoading: false,
 })
+const SongIsLoading = ref(false)
 const toast = useToast()
-async function checkTaskOnce(taskId, delayMs = 5000) {
-  await new Promise(resolve => setTimeout(resolve, delayMs));
-  try {
-    const res = await apiFetch('GET',`/tasks/${taskId}`)
-    if (res.status === 'completed') {
-      toast.success('Трек успешно загружен! Обновите страницу');
-    } else if (res.status === 'failed') {
-      toast.error('Ошибка загрузки: ' + (res.message || 'неизвестная ошибка'), 'error');
-    } else {
-      toast.warning('Обработка ещё не завершена. Пожалуйста, обновите страницу позже.');
-    }
-  } catch (err) {
-    console.error('Ошибка проверки статуса:', err);
-  }
-}
+const DeleteIsLoading = ref(false)
 const loadTrack = async () => {
-  form.value.isLoading = true
+  SongIsLoading.value = true
   const res = await apiFetch('GET', `/songs/${route.params.id}`)
+  SongIsLoading.value = false
   if (res.ok) {
     form.value.song = res.songInfo
     form.value.song.originalIsAvailable = res.songInfo.isAvailable
     if (payload.value?.userID !== form.value.song?.userInfo?.id) {
       toast.warning('Ошибка доступа к треку.')
-      await router.push({ name: 'forbidden' })
+      router.push({ name: 'forbidden' })
     }
   }
-  form.value.isLoading = false
 }
 
 const save = async () => {
@@ -74,24 +62,21 @@ const save = async () => {
     toast.error('Ошибка валидации.')
     return
   }
-
-  if (res.code === 202 && res.task_id) {
-    
-    toast.success(res.message);
-    checkTaskOnce(res.task_id);
-  }
-
   if (form.value.song.originalIsAvailable !== form.value.song.isAvailable) {
     const res = await apiFetch(
       'PATCH',
       `/songs/${route.params.id}/set-available/${form.value.song.isAvailable.toString()}`,
     )
   }
+  toast.success('Трек успешно изменен.')
 
-  await router.back()
+  router.back()
 }
 const deleteSong = async () => {
+  if (DeleteIsLoading.value) return
+  DeleteIsLoading.value = true
   const res = await apiFetch('DELETE', `/songs/${route.params.id}`)
+  DeleteIsLoading.value = false
   if (res.ok) {
     if (state.currentTrack?.id === route.params.id) {
       next()
@@ -100,10 +85,10 @@ const deleteSong = async () => {
     state.originalPlaylist = state.originalPlaylist.filter((track) => track.id !== route.params.id)
     toast.success('Трек успешно удален.')
 
-    await router.push({ name: 'songs' })
+    router.push({ name: 'songs' })
     return
   }
-  toast.warning(`Ошибка удаления трека${res.message?`:`+res.message+'.':'.'}.`)
+  toast.error(`Ошибка удаления трека${res.message?`:`+res.message+'.':'.'}.`)
 }
 
 onMounted(() => {
@@ -112,7 +97,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <form v-if="form.song" @submit.prevent="save" class="form">
+  <AppLoader :visible="SongIsLoading" overlay type="wave" text="Загрузка..." />
+
+  <form v-if="form.song && !SongIsLoading" @submit.prevent="save" class="form">
     <h2>Редактирование трека</h2>
     <span class="secondary">Изменяйте только нужные поля — остальные останутся без изменений.</span>
 
@@ -193,7 +180,12 @@ onMounted(() => {
     </BaseCheckbox>
 
     <div class="form-buttons">
-      <button class="button" type="submit">Сохранить</button>
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Сохранить
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
       <button
         @click.prevent="
           () => {
@@ -213,23 +205,27 @@ onMounted(() => {
       >Это действие нельзя отменить. Трек будет удалён из всех плейлистов.</span
     >
     <div class="form-buttons">
-      <button type="button" class="button-danger" @click.prevent="deleteSong">
-        <svg
-          class="ico"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="3 6 5 6 21 6" />
-          <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
-          <path d="M10 11v6M14 11v6" />
-        </svg>
-        Удалить трек
+      <button class="button-danger" type="submit" :disabled="form.isLoading" @click.prevent="deleteSong">
+        <template v-if="!DeleteIsLoading">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
+          Удалить трек
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
       </button>
       <button
+        :disabled="DeleteIsLoading"
         @click.prevent="
           () => {
             router.back()

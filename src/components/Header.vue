@@ -14,7 +14,7 @@ const logout = async () => {
   const res = await apiFetch('GET', '/logout')
   if (res === null) {
     deleteToken()
-    await router.push({ name: 'login' })
+    router.push({ name: 'login' })
     resetPlayer()
   }
   toast.info('Вы вышли из аккаунта.')

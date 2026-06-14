@@ -8,6 +8,7 @@ import { numToWord } from '../helpers/numbers.js'
 import { secondsToHms } from '../helpers/times.js'
 import SongRow from '@/components/SongRow.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import AppLoader from '@/components/AppLoader.vue'
 const payload = inject('payload')
 const route = useRoute()
 const router = useRouter()
@@ -25,11 +26,12 @@ const options = ref({
     count: 30,
   },
 })
+const PlaylistInfoIsLoading = ref(false)
 
 const loadPlaylistInfo = async () => {
-  options.isLoading = true
+  PlaylistInfoIsLoading.value = true
   const res = await apiFetch('GET', `/playlists/${route.params.id}`)
-  options.isLoading = false
+  PlaylistInfoIsLoading.value = false
   if (res.ok) {
     playlist.value = res.playlist_info
   } else if (res.code === 403) {
@@ -151,14 +153,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <section v-if="playlist" class="entity-hero">
+  <AppLoader :visible="PlaylistInfoIsLoading" overlay type="wave" text="Загрузка..." />
+
+  <section v-if="playlist && !PlaylistInfoIsLoading" class="entity-hero">
     <div class="entity-cover">
       <img
         :src="
           playlist.volume_path
             ? config.storageHost + playlist.volume_path
-            : playlist.userInfo.photo_file
-              ? config.storageHost + playlist.userInfo.photo_file
+            : playlist.user_info?.photo_file
+              ? config.storageHost + playlist.user_info.photo_file
               : config.storageHost + '/photos/no_pfp.jpg'
         "
         alt="Обложка плейлиста"
@@ -177,20 +181,20 @@ onMounted(() => {
       </p>
       <div class="meta-row">
         <RouterLink
-          :to="{ name: `${playlist.userInfo.id == payload.userID?'profile':'user'}`, params: { id: playlist.userInfo.id } }"
+          :to="{ name: `${playlist.user_info.id == payload.userID?'profile':'user'}`, params: { id: playlist.user_info.id } }"
           class="row"
           style="text-decoration: none; color: inherit; gap: 8px"
         >
           <img
             :src="
-              playlist.userInfo.photo_file
-                ? config.storageHost + playlist.userInfo.photo_file
+              playlist.user_info.photo_file
+                ? config.storageHost + playlist.user_info.photo_file
                 : config.storageHost + '/photos/no_pfp.jpg'
             "
             class="avatar sm"
             style="width: 28px; height: 28px"
           />
-          <span>{{ playlist.userInfo.name }}</span>
+          <span>{{ playlist.user_info.name }}</span>
         </RouterLink>
         <span>·</span>
         <span
@@ -211,7 +215,7 @@ onMounted(() => {
           Слушать
         </button>
         <button
-          v-if="playlist.userInfo.id !== payload.userID"
+          v-if="playlist.user_info.id !== payload.userID"
           type="button"
           class="button-secondary"
           @click.prevent="toggleLike"
@@ -228,7 +232,7 @@ onMounted(() => {
           <template v-if="!playlist.is_liked">Лайкнуть</template>
         </button>
         <RouterLink
-          v-if="payload.userID === playlist.userInfo.id"
+          v-if="payload.userID === playlist.user_info.id"
           :to="{ name: 'playlistEdit', params: { id: playlist.id } }"
           class="button-secondary"
         >
@@ -250,7 +254,7 @@ onMounted(() => {
     </div>
   </section>
 
-  <section class="section">
+  <section v-if="!options.isLoading && songs?.length>0"  class="section">
     <div class="track-list">
       <div class="track-list-head">
         <span class="num">#</span>
@@ -269,11 +273,12 @@ onMounted(() => {
       />
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
-          <span>Загрузка...</span>
+          <AppLoader :visible="options.isLoading" type="wave" size="lg" :customColor="'#000'" />
         </div>
       </div>
     </div>
   </section>
+  <h3 v-else style="width: 100%; text-align: center">Пустой плейлист</h3>
 </template>
 
 <style scoped></style>

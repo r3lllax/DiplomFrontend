@@ -6,6 +6,7 @@ import SongRow from '@/components/SongRow.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import AppLoader from '@/components/AppLoader.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -222,6 +223,7 @@ onMounted(() => {
       @confirm="deleteTrack"
     />
   </section>
+  <AppLoader :visible="globalStats.isLoading || options.isLoading" overlay type="wave" text="Загрузка..." />
 
 </template>
 

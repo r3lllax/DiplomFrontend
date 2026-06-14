@@ -505,6 +505,11 @@ input[type='file'] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (min-width: 900px) {
+  .card .play-overlay {
+    opacity: 0 !important;
+  }
+}
 
 .card .play-overlay {
   position: absolute;
@@ -518,7 +523,6 @@ input[type='file'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
   transform: translateY(6px);
   transition:
     opacity 0.18s ease,

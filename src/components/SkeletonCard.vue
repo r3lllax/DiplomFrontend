@@ -10,7 +10,7 @@
 
 <style scoped>
 .skeleton-card {
-  background: #1a1a1a;
+  background: #cbcbcb;
   border-radius: 12px;
   overflow: hidden;
   animation: pulse 1.5s infinite;
@@ -18,7 +18,7 @@
 .skeleton-cover {
   width: 100%;
   aspect-ratio: 1;
-  background: #2a2a2a;
+  background: #cbcbcb;
 }
 .skeleton-info {
   padding: 12px;
@@ -26,7 +26,7 @@
 .skeleton-title,
 .skeleton-artist {
   height: 16px;
-  background: #2a2a2a;
+  background: #C4C4C4;
   border-radius: 4px;
   margin-bottom: 8px;
 }

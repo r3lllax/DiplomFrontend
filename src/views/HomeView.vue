@@ -5,42 +5,50 @@ import SongCard from '@/components/SongCard.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
 import SongRow from '@/components/SongRow.vue'
 import PlaylistCard from '@/components/PlaylistCard.vue'
+import AppLoader from '@/components/AppLoader.vue'
 const payload = inject('payload')
 
 const songs = ref()
-const isLoading = ref(false)
+const SongsIsLoading = ref(false)
+const PlaylistsIsLoading = ref(false)
+const RecentlyIsLoading = ref(false)
 const { playTrack } = usePlayer()
 const { state } = usePlayer()
 const loadSongs = async (from = 0, count = 20) => {
+  if (SongsIsLoading.value) return
   songs.value = null
-  isLoading.value = true
+  SongsIsLoading.value = true
   const res = await apiFetch('GET', `/songs/?start=${from}&count=${count}&sorted=true`)
   if (res.ok) {
     songs.value = res.data
   }
-  isLoading.value = false
+  SongsIsLoading.value = false
 }
 const loadPlaylists = async (from = 0, count = 5) => {
+  if (PlaylistsIsLoading.value) return
+
   playlists.value = null
-  isLoading.value = true
+  PlaylistsIsLoading.value = true
   const res = await apiFetch('GET', `/playlists?start=${from}&count=${count}`)
   if (res.ok) {
     playlists.value = res.playlists
   }
-  isLoading.value = false
+  PlaylistsIsLoading.value = false
 }
 
 const playlists = ref([])
 
 const recentlyTracks = ref([])
 const loadRecentlyTracks = async () => {
+  if (RecentlyIsLoading.value) return
+
   recentlyTracks.value = null
-  isLoading.value = true
+  RecentlyIsLoading.value = true
   const res = await apiFetch('GET', `/users/listen-statistics/recently`)
   if (res.ok) {
     recentlyTracks.value = res.statistics
   }
-  isLoading.value = false
+  RecentlyIsLoading.value = false
 }
 
 const mostPopular5Songs = computed(() => {
@@ -57,9 +65,9 @@ watch(songs, (newSongs, oldSongs) => {
 })
 
 onMounted(async () => {
-  await loadSongs()
-  await loadPlaylists()
-  await loadRecentlyTracks()
+   loadSongs()
+   loadPlaylists()
+   loadRecentlyTracks()
 })
 </script>
 
@@ -173,8 +181,11 @@ onMounted(async () => {
       <h2>Популярные треки</h2>
       <RouterLink :to="{ name: 'songs' }" class="link-more">Все треки →</RouterLink>
     </div>
-    <div class="card-grid">
+    <div v-if="!SongsIsLoading" class="card-grid">
       <SongCard v-for="(song, index) in mostPopular5Songs" :play="play" :song="song" :idx="index" />
+    </div>
+    <div v-else style="padding: 1rem">
+      <AppLoader visible type="wave" size="lg" :customColor="'#000'" />
     </div>
   </section>
 
@@ -183,8 +194,11 @@ onMounted(async () => {
       <h2>Подборки плейлистов</h2>
       <RouterLink :to="{ name: 'playlists' }" class="link-more">Все плейлисты →</RouterLink>
     </div>
-    <div class="card-grid">
+    <div v-if="!PlaylistsIsLoading" class="card-grid">
       <PlaylistCard v-for="(playlist, index) in playlists" :playlist="playlist" :key="index" />
+    </div>
+    <div v-else style="padding: 1rem">
+      <AppLoader visible type="wave" size="lg" :customColor="'#000'" />
     </div>
   </section>
 
@@ -209,6 +223,9 @@ onMounted(async () => {
         :key="index"
         :withTimeStamp="true"
       />
+    </div>
+    <div v-if="PlaylistsIsLoading" style="padding: 1rem">
+      <AppLoader visible type="wave" size="lg" :customColor="'#000'" />
     </div>
   </section>
 </template>

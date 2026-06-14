@@ -4,28 +4,35 @@ import apiFetch from '@/helpers/apiFetch.js'
 import { secondsToHms, secondsToMS } from '../helpers/times.js'
 import config from '@/config.json'
 import SongRow from '@/components/SongRow.vue'
+import AppLoader from '@/components/AppLoader.vue'
 const userStats = ref({
   general: {},
   songs: [],
   mySongs: [],
   isLoading: false,
 })
-
+const SongsIsLoading = ref(false)
+const MySongsIsLoading = ref(false)
 const listenTimeSort = ref(false)
 
 const LoadGeneralStats = async () => {
+  userStats.value.isLoading = true
   const res = await apiFetch('GET', `/users/general-listen_statistics`)
   if (res.ok) {
     userStats.value.general = res
   }
+  userStats.value.isLoading = false
+
 }
 const isEmpty = computed(()=>userStats.value.general.listenSongsCount?.length == 0)
 const isEmptyMySongs = computed(()=>userStats.value.mySongs === undefined && !userStats.value.isLoading)
 const LoadSongsStats = async (val) => {
+  SongsIsLoading.value = true
   const res = await apiFetch(
     'GET',
     `/users/listen-statistics?count=30${listenTimeSort.value ? '&countSort=true' : ''}`,
   )
+  SongsIsLoading.value = false
 
   if (res.ok) {
     userStats.value.songs = res.statistics
@@ -33,10 +40,14 @@ const LoadSongsStats = async (val) => {
 }
 
 const LoadMySongsStats = async (val) => {
+  MySongsIsLoading.value = true
+
   const res = await apiFetch('GET', `/users/my-tracks/listen-statistics`)
   if (res.ok) {
     userStats.value.mySongs = res.statistics
   }
+  MySongsIsLoading.value = false
+
 }
 
 const toggleSort = (val) => {
@@ -48,14 +59,14 @@ watch(listenTimeSort, async (value, oldValue) => {
 })
 
 onMounted(async () => {
-  await LoadGeneralStats()
-  await LoadSongsStats()
-  await LoadMySongsStats()
+   LoadGeneralStats()
+   LoadSongsStats()
+   LoadMySongsStats()
 })
 </script>
 
 <template>
-  <section v-if="!isEmpty" class="section">
+  <section v-if="!isEmpty && !userStats.isLoading" class="section">
     <div class="section-header">
       <h2>Ваша статистика</h2>
       <span class="muted">Обновлено только что</span>
@@ -79,10 +90,10 @@ onMounted(async () => {
       </div>
     </div>
   </section>
-  <section v-else class="section" style="text-align: center">
+  <section v-else-if="!MySongsIsLoading || !SongsIsLoading || !userStats.isLoading" class="section" style="text-align: center">
     <h2>У вас пока нет собранной статистики</h2>
   </section>
-  <section v-if="!isEmpty" class="section">
+  <section v-if="!isEmpty && !SongsIsLoading" class="section">
     <div class="section-header">
       <h2>Что вы слушали</h2>
       <RouterLink :to="{ name: 'favorites' }" class="link-more">Любимое →</RouterLink>
@@ -106,7 +117,7 @@ onMounted(async () => {
     </div>
   </section>
 
-  <section v-if="!isEmptyMySongs" class="section">
+  <section v-if="!isEmptyMySongs && !MySongsIsLoading" class="section">
     <div class="section-header">
       <h2>Слушают ваши треки</h2>
       <RouterLink :to="{ name: 'myTracks' }" class="link-more">Все мои треки →</RouterLink>
@@ -125,9 +136,11 @@ onMounted(async () => {
       />
     </div>
   </section>
-  <section v-else class="section" style="text-align: center">
+  <section v-else-if="!MySongsIsLoading || !SongsIsLoading || !userStats.isLoading" class="section" style="text-align: center">
     <h2>У вас пока нет статистики по загруженным трекам</h2>
   </section>
+  <AppLoader :visible="userStats.isLoading || SongsIsLoading || MySongsIsLoading " overlay type="wave" text="Загрузка..." />
+
 </template>
 
 <style scoped></style>

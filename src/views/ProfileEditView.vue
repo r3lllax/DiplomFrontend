@@ -8,6 +8,7 @@ import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import BaseCheckbox from '@/components/BaseCheckbox.vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@/hooks/useToast.js'
+import AppLoader from '@/components/AppLoader.vue'
 const router = useRouter()
 const payload = inject('payload')
 const form = ref({
@@ -22,11 +23,12 @@ const form = ref({
   errors:{},
   isLoading:false
 })
+const UserInfoIsLoading = ref(false)
 const toast = useToast()
 const loadUserInfo = async ()=>{
-  form.value.isLoading = true
+  UserInfoIsLoading.value = true
   const res = await apiFetch("GET",`/users/${payload.value.userID}`)
-  form.value.isLoading = false
+  UserInfoIsLoading.value = false
   if (res.ok) {
     form.value.user = res
     form.value.originalUser = JSON.parse(JSON.stringify(res))
@@ -65,18 +67,18 @@ const edit = async () => {
     const res = await apiFetch("PATCH",`/users/set-private?status=${form.value.user.is_private}`)
   }
   toast.success('Профиль успешно изменен.')
-  await router.push({name: 'profile'})
+  router.push({name: 'profile'})
 }
 
 
 const logoutAll = async ()=>{
   const res = await apiFetch("GET",'/logout-all')
-  await router.push({ name: 'login' })
+  router.push({ name: 'login' })
 }
 
 const deleteAccount = async ()=>{
   const res = await apiFetch("DELETE",'/users')
-  await router.push({ name: 'login' })
+  router.push({ name: 'login' })
 }
 onMounted(()=>{
   loadUserInfo();
@@ -85,7 +87,9 @@ onMounted(()=>{
 </script>
 
 <template>
-  <form class="form" @submit.prevent="edit">
+  <AppLoader :visible="UserInfoIsLoading" overlay type="wave" text="Загрузка..." />
+
+  <form v-if="!UserInfoIsLoading" class="form" @submit.prevent="edit">
     <h2>Редактирование профиля</h2>
     <span class="secondary"
       >Обновите свои данные. Поля, которые вы не хотите менять, можно оставить пустыми.</span
@@ -147,7 +151,12 @@ onMounted(()=>{
       label-left="Сделать профиль приватным"
     />
     <div class="form-buttons">
-      <button class="button" type="submit">Сохранить</button>
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Сохранить
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
       <button @click.prevent="router.back()" class="button-secondary">Отмена</button>
     </div>
   </form>
@@ -156,22 +165,30 @@ onMounted(()=>{
     <h2 style="color: var(--like)">Опасная зона</h2>
     <span class="secondary">Эти действия необратимы. Будьте внимательны.</span>
     <div class="form-buttons">
-      <button @click.prevent="logoutAll" class="button-secondary">Выйти со всех устройств</button>
-      <button @click.prevent="deleteAccount" type="button" class="button-danger">
-        <svg
-          class="ico"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="3 6 5 6 21 6" />
-          <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
-          <path d="M10 11v6M14 11v6" />
-        </svg>
-        Удалить аккаунт
+      <button @click.prevent="logoutAll" class="button-secondary" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Выйти со всех устройств
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
+      <button class="button-danger" type="button" :disabled="form.isLoading" @click.prevent="deleteAccount">
+        <template v-if="!form.isLoading">
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
+          Удалить аккаунт
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
       </button>
     </div>
   </form>

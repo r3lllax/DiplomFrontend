@@ -8,6 +8,7 @@ import { numToWord } from '../helpers/numbers.js'
 import { secondsToHms } from '../helpers/times.js'
 import PlayingWaves from '@/components/PlayingWaves.vue'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
+import AppLoader from '@/components/AppLoader.vue'
 
 const songs = ref([])
 const duration = ref()
@@ -33,7 +34,7 @@ const loadMoreTracks = async () => {
   try {
     const res = await apiFetch(
       'GET',
-      `/users/${payload.value.userID}/likes?start=${from}&count=${count}`,
+      `/users/${payload.value?.userID}/likes?start=${from}&count=${count}`,
     )
 
     if (res.songs?.length) {
@@ -164,13 +165,12 @@ const playByShuffle = () => {
       </div>
     </div>
   </section>
-
-  <section class="section">
+  <AppLoader :visible="options.isLoading" overlay type="wave" text="Загрузка..." />
+  <section v-if="songs" class="section">
     <div class="card-grid">
       <SongCard v-for="(song, index) in songs" :play="play" :song="song" :idx="index" />
       <div ref="triggerRef" class="scroll-trigger">
-        <div v-if="options.isLoading" class="loader">
-          <span>Загрузка...</span>
+        <div v-if="options.isLoading" class="loader" style="display: flex; width: 100%; align-items: center; justify-content: center;">
         </div>
       </div>
     </div>

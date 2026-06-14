@@ -4,6 +4,7 @@ import apiFetch from '@/helpers/apiFetch.js'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.js'
 import PlaylistCard from '@/components/PlaylistCard.vue'
 import { usePlayer } from '@/hooks/usePlayer.js'
+import AppLoader from '@/components/AppLoader.vue'
 
 const payload = inject('payload')
 const playlists = ref([])
@@ -165,10 +166,11 @@ onMounted(() => {
       <PlaylistCard v-for="(playlist, index) in playlists" :playlist="playlist" :key="index" />
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
-          <span>Загрузка...</span>
+          <AppLoader :visible="options.isLoading" type="wave" size="lg" :customColor="'#000'" />
         </div>
       </div>
     </div>
+
   </section>
 
   <section class="section">
@@ -179,7 +181,8 @@ onMounted(() => {
       <PlaylistCard v-for="(playlist, index) in playlistsAll" :playlist="playlist" :key="index" />
       <div ref="triggerRefAll" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
-          <span>Загрузка...</span>
+          <AppLoader :visible="options.isLoading" type="wave" size="lg" :customColor="'#000'" />
+
         </div>
       </div>
     </div>

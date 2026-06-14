@@ -11,6 +11,7 @@ import AddToPlaylistModal from '@/components/AddToPlaylistModal.vue'
 import { loadLyrics, parseLrc } from '@/helpers/songText.js'
 import SkeletonCard from '@/components/SkeletonText.vue'
 import { useToast } from '@/hooks/useToast.js'
+import AppLoader from '@/components/AppLoader.vue'
 
 const route = useRoute()
 const song = ref()
@@ -111,6 +112,8 @@ onMounted( () => {
 </script>
 
 <template>
+  <AppLoader :visible="isLoading" overlay type="wave" text="Загрузка..." />
+
   <section v-if="song" class="entity-hero">
     <div class="entity-cover">
       <img

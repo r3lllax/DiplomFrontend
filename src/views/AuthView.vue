@@ -3,6 +3,7 @@ import { inject, nextTick, ref } from 'vue'
 import BaseInput from '@/components/BaseInput.vue'
 import apiFetch from '@/helpers/apiFetch.js'
 import { useRouter } from 'vue-router'
+import AppLoader from '@/components/AppLoader.vue'
 const router = useRouter()
 const form = ref({
   form: {
@@ -27,14 +28,16 @@ const login = async () => {
   }
   if (res.accessToken) {
     setToken(res.accessToken)
-    await router.push({ name: 'home' })
+    router.push({ name: 'home' })
+    return
   }
   if (res.code === 401){
     form.value.errors['email'] = res?.message
     form.value.errors['password'] = res?.message
+    return
   }
   await nextTick();
-  await router.push({ name: 'home' })
+  router.push({ name: 'home' })
 }
 </script>
 
@@ -58,7 +61,12 @@ const login = async () => {
       :error="form.errors?.password"
     />
     <div class="form-buttons">
-      <button class="button" type="submit">Войти</button>
+      <button class="button" type="submit" :disabled="form.isLoading">
+        <template v-if="!form.isLoading">
+          Войти
+        </template>
+        <AppLoader :visible="form.isLoading" size="sm" type="wave" />
+      </button>
       <RouterLink :to="{ name: 'registration' }" class="button-secondary"
         >У меня нет аккаунта</RouterLink
       >
