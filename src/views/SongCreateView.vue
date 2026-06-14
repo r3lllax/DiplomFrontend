@@ -6,6 +6,21 @@ import BaseFileUpload from '@/components/BaseFileUpload.vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@/hooks/useToast.js'
 const router = useRouter()
+async function checkTaskOnce(taskId, delayMs = 5000) {
+  await new Promise(resolve => setTimeout(resolve, delayMs));
+  try {
+    const res = await apiFetch('GET',`/tasks/${taskId}`)
+    if (res.status === 'completed') {
+      toast.success('Трек успешно загружен! Обновите страницу');
+    } else if (res.status === 'failed') {
+      toast.error('Ошибка загрузки: ' + (res.message || 'неизвестная ошибка'), 'error');
+    } else {
+      toast.warning('Обработка ещё не завершена. Пожалуйста, обновите страницу позже.');
+    }
+  } catch (err) {
+    console.error('Ошибка проверки статуса:', err);
+  }
+}
 const form = ref({
   form: {
     name: '',
@@ -39,7 +54,11 @@ const create = async () => {
     form.value.errors = res.errors
     return
   }
-  toast.success(res.message)
+  if (res.code === 202) {
+    const { task_id, message } = res
+    toast.success(message);
+    checkTaskOnce(task_id, 5000);
+  }
   await router.push({ name: 'songs' })
 }
 </script>

@@ -18,7 +18,21 @@ const form = ref({
   isLoading: false,
 })
 const toast = useToast()
-
+async function checkTaskOnce(taskId, delayMs = 5000) {
+  await new Promise(resolve => setTimeout(resolve, delayMs));
+  try {
+    const res = await apiFetch('GET',`/tasks/${taskId}`)
+    if (res.status === 'completed') {
+      toast.success('Трек успешно загружен! Обновите страницу');
+    } else if (res.status === 'failed') {
+      toast.error('Ошибка загрузки: ' + (res.message || 'неизвестная ошибка'), 'error');
+    } else {
+      toast.warning('Обработка ещё не завершена. Пожалуйста, обновите страницу позже.');
+    }
+  } catch (err) {
+    console.error('Ошибка проверки статуса:', err);
+  }
+}
 const loadTrack = async () => {
   form.value.isLoading = true
   const res = await apiFetch('GET', `/songs/${route.params.id}`)
@@ -60,13 +74,19 @@ const save = async () => {
     toast.error('Ошибка валидации.')
     return
   }
+
+  if (res.code === 202 && res.task_id) {
+    
+    toast.success(res.message);
+    checkTaskOnce(res.task_id);
+  }
+
   if (form.value.song.originalIsAvailable !== form.value.song.isAvailable) {
     const res = await apiFetch(
       'PATCH',
       `/songs/${route.params.id}/set-available/${form.value.song.isAvailable.toString()}`,
     )
   }
-  toast.success('Трек успешно изменен.')
 
   await router.back()
 }
@@ -81,6 +101,7 @@ const deleteSong = async () => {
     toast.success('Трек успешно удален.')
 
     await router.push({ name: 'songs' })
+    return
   }
   toast.warning(`Ошибка удаления трека${res.message?`:`+res.message+'.':'.'}.`)
 }
