@@ -507,7 +507,7 @@ input[type='file'] {
 }
 @media (min-width: 900px) {
   .card .play-overlay {
-    opacity: 0 !important;
+    opacity: 0;
   }
 }
 

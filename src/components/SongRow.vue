@@ -40,6 +40,7 @@ const props = defineProps({
   },
 })
 const deleteFromPlaylist = async () => {
+  if (!props.playlist || !props.song) return
   const res = await apiFetch('DELETE', `/playlists/${props.playlist.id}/songs/${props.song.id}`)
   if (res === null || res?.ok) {
     await props.afterDelete()
@@ -48,7 +49,7 @@ const deleteFromPlaylist = async () => {
 </script>
 
 <template>
-  <div class="track-row" :class="{'private_song':!song.isAvailable}">
+  <div v-if="song" class="track-row" :class="{'private_song':!song.isAvailable}">
     <span v-if="state.currentTrack?.id === song?.id && state.isPlaying" class="num">
       <PlayingWaves :count="3" high="-7px" gap="3px" color="black" />
     </span>
@@ -100,7 +101,7 @@ const deleteFromPlaylist = async () => {
     <span v-if="song.listen_time" class="duration">{{ secondsToHms(song.listen_time, true) }}</span>
     <span v-else-if="song.duration" class="duration">{{ secondsToHms(song.duration, true) }}</span>
     <button
-      v-if="playlist?.id && payload.userID === playlist.userInfo.id"
+      v-if="playlist?.id && payload.userID === playlist.userInfo?.id"
       type="button"
       class="button-secondary"
       @click.prevent="deleteFromPlaylist"
