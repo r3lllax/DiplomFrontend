@@ -89,11 +89,14 @@ const loadMoreSongs = async () => {
     finish()
   } finally {
     options.value.isLoading = false
+    console.log(options.value)
   }
 }
 
+
+
 const { triggerRef, finish } = useInfiniteScroll(loadMoreSongs, {
-  rootMargin: '0px 0px 0px 0px',
+  rootMargin: '0px 0px 200px 0px',
 })
 function isTriggerVisible() {
   if (!triggerRef.value) return false
@@ -148,7 +151,7 @@ const afterDelete = async () => {
 
 onMounted(() => {
   loadPlaylistInfo()
-  loadMoreSongs()
+//  loadMoreSongs()
 })
 </script>
 
@@ -253,32 +256,39 @@ onMounted(() => {
       </div>
     </div>
   </section>
-
-  <section v-if="!options.isLoading && songs?.length>0"  class="section">
+<section class="section">
     <div class="track-list">
-      <div class="track-list-head">
-        <span class="num">#</span>
-        <span>Название</span>
-        <span class="col-listens">Прослушиваний</span>
-        <span class="duration">Время</span>
+      <!-- Шапка и список треков, если они есть -->
+      <template v-if="songs.length > 0">
+        <div class="track-list-head">
+          <span class="num">#</span>
+          <span>Название</span>
+          <span class="col-listens">Прослушиваний</span>
+          <span class="duration">Время</span>
+        </div>
+        <SongRow
+          v-for="(song, index) in songs"
+          :song="song"
+          :index="index"
+          :key="index"
+          :playlist="playlist"
+          :afterDelete="afterDelete"
+          :play="play"
+        />
+      </template>
+      <!-- Сообщение, если треков нет -->
+      <div v-else-if="!options.isLoading" class="empty-state">
+        <h3>Пустой плейлист</h3>
       </div>
-      <SongRow
-        v-for="(song, index) in songs"
-        :song="song"
-        :index="index"
-        :key="index"
-        :playlist="playlist"
-        :afterDelete="afterDelete"
-        :play="play"
-      />
+
+      <!-- Триггер всегда присутствует в DOM, даже если треков нет -->
       <div ref="triggerRef" class="scroll-trigger">
         <div v-if="options.isLoading" class="loader">
-          <AppLoader :visible="options.isLoading" type="wave" size="lg" :customColor="'#000'" />
+          <AppLoader :visible="options.isLoading" type="wave" size="lg" customColor="#000" />
         </div>
       </div>
     </div>
   </section>
-  <h3 v-else style="width: 100%; text-align: center">Пустой плейлист</h3>
 </template>
 
 <style scoped></style>
