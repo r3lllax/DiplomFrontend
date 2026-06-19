@@ -42,7 +42,10 @@ export default function useJwtRefresher(token, setToken) {
 
     const seconds = getSecondsUntilRefresh()
     if (seconds <= 0) {
-      refreshToken()
+      // ИСПРАВЛЕНО: Если токен уже просрочен (например, после долгой паузы),
+      // мы ничего не делаем. apiFetch обновит его автоматически при запросе данных,
+      // а сработавший следом watch(token) заведет этот таймер заново.
+      return
     } else {
       refreshTimer = setTimeout(() => {
         refreshToken()
@@ -119,3 +122,4 @@ export default function useJwtRefresher(token, setToken) {
     isValid,
   }
 }
+

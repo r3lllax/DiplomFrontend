@@ -150,27 +150,27 @@ const router = createRouter({
 })
 
 // Глобальный guard
-router.beforeEach((to, from, next) => {
-  const loggedIn = isAuthenticated()
-  const requiresAuth = to.meta.requiresAuth === true
-  const guestsOnly = to.meta.guestsOnly === true
+//router.beforeEach((to, from, next) => {
+//  const loggedIn = isAuthenticated()
+//  const requiresAuth = to.meta.requiresAuth === true
+// const guestsOnly = to.meta.guestsOnly === true
 
-  if (requiresAuth && !loggedIn) {
-    return next({ name: 'login', query: { redirect: to.fullPath } })
-  }
-  if (guestsOnly && loggedIn) {
-    return next({ name: 'home' })
-  }
-  next()
-})
+// if (requiresAuth && !loggedIn) {
+//    return next({ name: 'login', query: { redirect: to.fullPath } })
+//  }
+//  if (guestsOnly && loggedIn) {
+//    return next({ name: 'home' })
+//  }
+//  next()
+//})
 
 // Обработка ошибок загрузки чанков
-router.onError((error) => {
-  console.error('Route loading error:', error)
-  if (/Loading chunk .* failed/.test(error.message)) {
-    window.location.reload()
-  }
-})
+//router.onError((error) => {
+//  console.error('Route loading error:', error)
+//  if (/Loading chunk .* failed/.test(error.message)) {
+//    window.location.reload()
+//  }
+//})
 
 export { getToken, setToken, isAuthenticated, TOKEN_KEY }
 export default router

@@ -95,6 +95,7 @@ watch(song, async () => {
 
   lyrics.value = parseLrc(rawLyrics)
 })
+
 const currentLineIndex = computed(() => {
   const time = state.currentTime
 
@@ -213,27 +214,33 @@ onMounted( () => {
     <h1>Текст песни</h1>
     <SkeletonCard v-if="lyricsLoading" />
     <div v-else class="lyrics">
-      <p v-if="song?.id === state.currentTrack?.id"
-        style="cursor: pointer"
-        v-for="(line, index) in lyrics"
-        :key="index"
-        :class="{
-      active: index === currentLineIndex && song?.id === state.currentTrack.id
-    }"
-        @click="seekToTime(line.time)"
-      >
-        {{ line.text }}
+          <template v-if="song?.id === state.currentTrack?.id">
+        <p
+          v-for="(line, index) in lyrics"
+          :key="index"
+          :style="{ cursor: line.time !== null ? 'pointer' : 'default' }"
+          :class="{
+            active: line.time !== null && index === currentLineIndex
+          }"
+          @click="line.time !== null ? seekToTime(line.time) : null"
+        >
+          {{ line.text }}
+        </p>
+      </template>
+
+      <template v-else>
+        <p
+          v-for="(line, index) in lyrics"
+          :key="index"
+          :style="{ cursor: line.time !== null ? 'pointer' : 'default' }"
+        >
+          {{ line.text }}
+        </p>
+      </template>
+
+      <p v-if="!lyricsLoading && (!lyrics || lyrics.length === 0)">
+        Для данного трека не найдено текста.
       </p>
-      <p v-else
-         style="cursor: pointer"
-         v-for="(line, index) in lyrics"
-         :class="{
-      active: index === currentLineIndex && song?.id === state.currentTrack.id
-    }"
-      >
-        {{ line.text }}
-      </p>
-      <p v-if="!lyricsLoading && (lyrics?.length===0  || lyrics===undefined)">Для данного трека не найдено текста.</p>
     </div>
   </section>
   <AddToPlaylistModal v-model="showPlaylistModal" :track-id="song?.id" @added="onAddedToPlaylist" />

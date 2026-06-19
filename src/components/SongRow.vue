@@ -101,7 +101,7 @@ const deleteFromPlaylist = async () => {
     <span v-if="song.listen_time" class="duration">{{ secondsToHms(song.listen_time, true) }}</span>
     <span v-else-if="song.duration" class="duration">{{ secondsToHms(song.duration, true) }}</span>
     <button
-      v-if="playlist?.id && payload.userID === playlist.userInfo?.id"
+      v-if="playlist?.id && payload.userID === playlist.user_info?.id"
       type="button"
       class="button-secondary"
       @click.prevent="deleteFromPlaylist"
